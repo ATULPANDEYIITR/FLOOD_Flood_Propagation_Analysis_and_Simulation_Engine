@@ -9,10 +9,10 @@
 - [x] Account for precipitation, infiltration, boundary outflow, and stored water.
 - [x] Produce deterministic, documented CSV and JSON outputs.
 - [x] Add automated tests for normal operation, edge cases, invalid inputs, and mass conservation.
-- [x] Add cross-platform continuous integration for build and tests.
+- [x] Add cross-platform continuous integration with pinned Node 24 actions, concurrency cancellation, and bounded job timeouts.
 - [x] Document scope, assumptions, limitations, setup, run options, outputs, testing, configuration, and troubleshooting.
 - [x] Keep changelog and progress records current.
-- [ ] Confirm completion of the full remote CI matrix; Ubuntu and Windows passed, macOS remained queued at the last check.
+- [ ] Confirm completion of the latest remote CI matrix; Ubuntu and Windows passed, macOS remained queued at the last check.
 - [ ] Complete a fresh network clone/build/test; the runtime cannot resolve github.com.
 - [ ] Create the requested backup tag and version release tag when a tag-writing interface is available.
 

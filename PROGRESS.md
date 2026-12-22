@@ -14,9 +14,9 @@ Local clean-source builds and tests pass. GitHub Actions run #5 has successful U
 - Created backup-before-agent at the original commit 9a6e4305453676f5cdbcac01a5d6ee88f36c85fe as a recovery branch.
 - Retrieved the source through the authenticated GitHub API; the runtime has Python 3.13, CMake 3.31, GCC 14, and Clang 17.
 - Added a C++17 grid simulation with rainfall, infiltration, conservative neighbour routing, optional edge drainage, input limits, and volume accounting.
-- Added a command-line interface, CMake/CTest support, sample DEM, Python build launcher, six integration tests, environment example, and cross-platform CI workflow.
-- Built and tested a clean local source copy with GCC 14 and Clang 17 on Linux; all six integration tests passed in each build.
-- Rebuilt and passed all six integration tests with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
+- Added a command-line interface, CMake/CTest support, sample DEM, Python build launcher, eight integration tests, environment example, and cross-platform CI workflow.
+- Built and tested a clean local source copy with GCC 14 and Clang 17 on Linux; all eight integration tests passed in each build.
+- Rebuilt and passed all eight integration tests with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
 - Built with -Werror and passed the integration suite.
 - Ran the Python launcher against the sample DEM and parsed its JSON output; mass-balance residual was approximately -1.42e-14 m^3.
 - Reviewed whitespace and diff checks and scanned source for common hard-coded credential patterns; none were found.
@@ -63,3 +63,8 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 - Corrected the time-series allocation guard to include the initial state record.
 - Added automated tests for the new computation and time-series limits.
 - Added CI concurrency cancellation and a bounded CI job timeout.
+
+## CI runtime maintenance
+
+- Upgraded the workflow to actions/checkout v7.0.1 and actions/setup-python v7.1.0, pinned to the verified full commit SHAs. These releases use Node 24 and remove the Node 20 deprecation warning observed in CI.
+- Dependabot is configured to check GitHub Actions references weekly.
