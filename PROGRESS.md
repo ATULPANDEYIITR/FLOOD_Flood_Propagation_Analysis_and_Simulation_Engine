@@ -84,3 +84,7 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 
 - Turned compiler warnings into build errors for GCC, Clang, and MSVC.
 - Added Python syntax compilation to CI and disabled persisted checkout credentials in the read-only build job.
+
+## macOS runner selection
+
+- Switched from the moving macos-latest alias to the explicitly supported macos-15-intel standard runner so the platform target is stable and the architecture is explicit.

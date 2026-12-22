@@ -32,7 +32,7 @@ Added a CLI, Python build launcher, sample elevation grid, final depth and water
 
 ### P3: Quality and automation
 
-Added integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macOS/Windows CI. Ubuntu and Windows jobs in Actions run #4 passed; macOS was still queued at the last check.
+Added integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macOS 15 Intel/Windows CI. Ubuntu and Windows jobs in Actions run #4 passed; macOS was still queued at the last check.
 
 ### P4: Verification and release readiness
 
