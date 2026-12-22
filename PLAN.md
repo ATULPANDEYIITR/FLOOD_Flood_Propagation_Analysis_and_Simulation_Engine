@@ -15,7 +15,7 @@
 - [x] Keep changelog and progress records current.
 - [ ] Confirm completion of the latest remote CI matrix; Ubuntu and Windows passed, macOS remained queued at the last check.
 - [ ] Complete a fresh network clone/build/test; the runtime cannot resolve github.com.
-- [ ] Verify that the CI-gated release workflow creates the backup-before-agent tag and v1.0.0 release after the full main-branch matrix succeeds.
+- [ ] Verify that the corrected CI-gated release workflow creates the backup-before-agent tag and v1.0.0 release after the full main-branch matrix succeeds.
 
 ## Prioritized milestones
 

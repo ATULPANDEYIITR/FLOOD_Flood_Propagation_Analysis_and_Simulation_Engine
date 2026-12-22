@@ -32,8 +32,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          existing_backup="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/backup-before-agent" --jq '.object.sha' 2>/dev/null || true)"
-          if [[ -n "$existing_backup" ]]; then
+          backup_sha_file="$RUNNER_TEMP/flood-backup-tag-sha"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/backup-before-agent" --jq '.object.sha' >"$backup_sha_file" 2>/dev/null; then
+            existing_backup="$(cat "$backup_sha_file")"
             if [[ "$existing_backup" != "$BACKUP_COMMIT" ]]; then
               echo "backup-before-agent tag exists but points to $existing_backup, expected $BACKUP_COMMIT" >&2
               exit 1
@@ -55,8 +56,9 @@ jobs:
             exit 0
           fi
 
-          existing_release_tag="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq '.object.sha' 2>/dev/null || true)"
-          if [[ -n "$existing_release_tag" ]]; then
+          release_sha_file="$RUNNER_TEMP/flood-release-tag-sha"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq '.object.sha' >"$release_sha_file" 2>/dev/null; then
+            existing_release_tag="$(cat "$release_sha_file")"
             if [[ "$existing_release_tag" != "$RELEASE_COMMIT" ]]; then
               echo "v1.0.0 tag exists but does not point to the successful CI commit." >&2
               exit 1

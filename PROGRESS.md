@@ -93,3 +93,7 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 
 - Added CLI help text for the documented safety limits and an assertion that protects it.
 - Added a CI step on all three platforms that runs the sample DEM through main.py --skip-build after a clean checkout, build, and CTest run. This exercises the documented launcher path as part of remote verification.
+
+## Release workflow correction
+
+- The first publication attempt exposed that GitHub CLI includes a JSON 404 body in stdout even when an API lookup exits non-zero. The workflow now tests the command exit status with stdout redirected to a temporary file, avoiding false positives for absent tags. A new successful CI run is required to verify tag and release creation.
