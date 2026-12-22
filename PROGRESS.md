@@ -97,3 +97,10 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 ## Release workflow correction
 
 - The first publication attempt exposed that GitHub CLI includes a JSON 404 body in stdout even when an API lookup exits non-zero. The workflow now tests the command exit status with stdout redirected to a temporary file, avoiding false positives for absent tags. A new successful CI run is required to verify tag and release creation.
+
+## Release API correction
+
+- The backup-before-agent tag is now created and verified at the original commit.
+- The v1.0.0 tag was created at the fully CI-tested source commit.
+- The first release publication attempt failed because gh release create requires a local Git repository even though the workflow intentionally does not check out code. Replaced it with the GitHub Releases REST API, which works without a clone.
+- Publication is pending the next successful full three-platform CI run and subsequent release workflow verification.

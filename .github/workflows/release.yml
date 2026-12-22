@@ -51,7 +51,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view v1.0.0 >/dev/null 2>&1; then
+          release_json="$RUNNER_TEMP/flood-release.json"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.0.0" >"$release_json" 2>/dev/null; then
             echo "FLOOD v1.0.0 release already exists; leaving it unchanged."
             exit 0
           fi
@@ -69,7 +70,9 @@ jobs:
               -f sha="$RELEASE_COMMIT" >/dev/null
           fi
 
-          gh release create v1.0.0 --verify-tag --title "FLOOD v1.0.0" --notes "## FLOOD v1.0.0
+          notes_file="$RUNNER_TEMP/flood-v1.0.0-release-notes.md"
+          cat >"$notes_file" <<'RELEASE_NOTES'
+          ## FLOOD v1.0.0
 
           Initial feature-complete release of the FLOOD C++17 regular-grid flood propagation simulator.
 
@@ -77,10 +80,20 @@ jobs:
           - Uniform rainfall and constant infiltration.
           - Conservative neighbour surface-water routing and optional edge drainage.
           - DEM CSV validation, bounded computation, and water-volume accounting.
-          - Final depth/water-surface CSV outputs and JSON summary.
-          - Cross-platform build and integration-test workflow.
+          - Final depth/water-surface CSV outputs and versioned JSON summary.
+          - Cross-platform build, integration tests, and documented sample execution.
 
           ### Important limitation
           This is an exploratory grid model, not a calibrated or validated operational flood forecast. Do not use it alone for emergency warnings, engineering design, or public-safety decisions. Site-specific use requires suitable data, calibration, independent validation, and expert review.
 
-          The release is created only after the main-branch CI matrix succeeds."
+          This release was published after the main-branch Ubuntu, Windows, and macOS CI matrix succeeded.
+          RELEASE_NOTES
+
+          gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name='v1.0.0' \
+            -f target_commitish="$RELEASE_COMMIT" \
+            -f name='FLOOD v1.0.0' \
+            -f body="$(cat "$notes_file")" \
+            -F draft=false \
+            -F prerelease=false \
+            --jq '.html_url'
