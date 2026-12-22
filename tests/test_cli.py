@@ -126,6 +126,34 @@ class FloodSimulatorCliTests(unittest.TestCase):
                                balance["boundary_outflow_m3"] + balance["stored_water_m3"],
                                places=8)
 
+    def test_crlf_dem_is_supported_and_trailing_comma_is_rejected(self) -> None:
+        valid_dem = self.write_dem("0,1\\r\\n2,3\\r\\n", "windows-lines.csv")
+        valid = self.run_engine("--dem", str(valid_dem), "--output-dir", str(self.root / "crlf-output"))
+        self.assertEqual(valid.returncode, 0, valid.stderr)
+
+        malformed_dem = self.write_dem("0,1,\\r\\n", "trailing-comma.csv")
+        malformed = self.run_engine("--dem", str(malformed_dem))
+        self.assertNotEqual(malformed.returncode, 0)
+        self.assertIn("trailing comma", malformed.stderr)
+
+    def test_computation_and_time_series_limits_are_enforced(self) -> None:
+        grid = "\\n".join([",".join(["0"] * 10) for _ in range(10)]) + "\\n"
+        dem = self.write_dem(grid, "workload.csv")
+        workload = self.run_engine(
+            "--dem", str(dem), "--duration-hours", "10",
+            "--time-step-seconds", "0.06", "--output-interval-steps", "1000000",
+        )
+        self.assertNotEqual(workload.returncode, 0)
+        self.assertIn("50,000,000 cell-step computation budget", workload.stderr)
+
+        one_cell = self.write_dem("0\\n", "one-cell.csv")
+        time_series = self.run_engine(
+            "--dem", str(one_cell), "--duration-hours", "1",
+            "--time-step-seconds", "0.0036", "--output-interval-steps", "4",
+        )
+        self.assertNotEqual(time_series.returncode, 0)
+        self.assertIn("250,000 records", time_series.stderr)
+
     def test_invalid_and_ragged_inputs_are_rejected(self) -> None:
         valid_dem = self.write_dem("0,1\n2,3\n")
         bad_number = self.run_engine("--dem", str(valid_dem), "--rainfall-mm-per-hour", "nan")

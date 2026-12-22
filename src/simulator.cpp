@@ -17,6 +17,7 @@ constexpr double kMaximumAbsoluteElevationM = 1'000'000.0;
 constexpr double kMaximumParameterValue = 1'000'000.0;
 constexpr double kMaximumSteps = 1'000'000.0;
 constexpr double kMaximumTimeSeriesPoints = 250'000.0;
+constexpr double kMaximumCellSteps = 50'000'000.0;
 
 std::string trim(std::string value) {
     const auto first = value.find_first_not_of(" \t\r\n");
@@ -121,7 +122,8 @@ Grid load_elevation_csv(const std::filesystem::path& path) {
     std::size_t line_number = 0;
     while (std::getline(input, line_text)) {
         ++line_number;
-        if (trim(line_text).empty()) {
+        line_text = trim(std::move(line_text));
+        if (line_text.empty()) {
             continue;
         }
 
@@ -200,9 +202,14 @@ void validate_config(const Config& config, const Grid& terrain) {
     if (!std::isfinite(estimated_steps) || estimated_steps > kMaximumSteps) {
         throw std::invalid_argument("simulation exceeds 1,000,000 time steps; increase the time step or reduce duration");
     }
-    if (std::ceil(estimated_steps / static_cast<double>(config.output_interval_steps)) >
-        kMaximumTimeSeriesPoints) {
+    const double estimated_output_points =
+        std::ceil(estimated_steps / static_cast<double>(config.output_interval_steps)) + 1.0;
+    if (!std::isfinite(estimated_output_points) || estimated_output_points > kMaximumTimeSeriesPoints) {
         throw std::invalid_argument("requested time series exceeds 250,000 records; increase the output interval");
+    }
+    const double estimated_cell_steps = estimated_steps * static_cast<double>(terrain.elevation_m.size());
+    if (!std::isfinite(estimated_cell_steps) || estimated_cell_steps > kMaximumCellSteps) {
+        throw std::invalid_argument("simulation exceeds the 50,000,000 cell-step computation budget; use a smaller grid or fewer time steps");
     }
     const double cell_area = config.cell_size_m * config.cell_size_m;
     if (!std::isfinite(cell_area)) {

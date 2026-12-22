@@ -95,7 +95,7 @@ On Windows, use **build/Release/flood_simulator.exe** when using a Visual Studio
 | **--flood-depth-threshold-m VALUE** | **0.1** | Depth at or above which a cell is counted as flooded |
 | **--output-interval-steps COUNT** | **10** | Sampling interval for summary time-series records |
 
-Rainfall and infiltration are uniform over the whole grid. Negative, non-finite, or out-of-range inputs are rejected. The supported limits are one million terrain cells, one million time steps, 250,000 time-series records, and parameter values no greater than 1,000,000 in their respective units. DEM elevations must be within +/-1,000,000 metres.
+Rainfall and infiltration are uniform over the whole grid. Negative, non-finite, or out-of-range inputs are rejected. The supported limits are one million terrain cells, one million time steps, 50,000,000 cell-step updates per simulation, 250,000 total time-series records (including the initial record), and parameter values no greater than 1,000,000 in their respective units. DEM elevations must be within +/-1,000,000 metres.
 
 ### DEM CSV format
 
@@ -135,7 +135,7 @@ Configure and build with testing enabled, then run:
 ctest --test-dir build --build-config Release --output-on-failure
 ~~~
 
-The integration suite exercises CLI help/version handling, missing and malformed inputs, rainfall/infiltration accounting, downslope routing, boundary drainage, generated outputs, and water-volume conservation. Tests use only Python's standard library.
+The integration suite exercises CLI help/version handling, missing and malformed inputs, CRLF-formatted DEMs, workload and output-size limits, rainfall/infiltration accounting, downslope routing, boundary drainage, generated outputs, and water-volume conservation. Tests use only Python's standard library.
 
 ## Architecture
 

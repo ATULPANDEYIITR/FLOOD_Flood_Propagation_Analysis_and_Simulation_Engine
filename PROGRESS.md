@@ -55,3 +55,11 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 - A fresh network clone could not be performed because github.com DNS resolution is unavailable in the execution environment. A clean local source copy was configured, built, tested, and run successfully.
 - The connector does not provide create-tag or release-publishing actions, so backup and version tags were not created.
 - No hosted deployment was attempted because the project is a command-line application and no deployment target exists.
+
+## Follow-up hardening
+
+- Added a total cell-step computation budget so the maximum grid and maximum time-step limits cannot combine into an impractically large simulation.
+- Fixed CRLF handling before trailing-delimiter validation and added a Windows-line-ending regression test.
+- Corrected the time-series allocation guard to include the initial state record.
+- Added automated tests for the new computation and time-series limits.
+- Added CI concurrency cancellation and a bounded CI job timeout.

@@ -7,10 +7,10 @@ All notable changes to this project are documented here.
 ### Added
 
 - C++17 grid-based flood propagation simulation with uniform rainfall, infiltration, conservative surface routing, and optional edge drainage.
-- Strict elevation CSV parsing, runtime input validation, and bounded simulation sizes.
+- Strict elevation CSV parsing (including CRLF line endings), runtime input validation, a 50-million cell-step work budget, and bounded time-series allocation.
 - Final water-depth and water-surface CSV files plus water-balance and time-series JSON output.
 - Python standard-library build launcher and integration tests.
-- Sample elevation grid, CMake/CTest integration, and cross-platform GitHub Actions CI.
+- Sample elevation grid, CMake/CTest integration, cross-platform GitHub Actions CI, and tests for workload/time-series guards.
 - Project plan, progress log, model scope, setup, usage, and troubleshooting documentation.
 
 ### Changed

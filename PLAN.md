@@ -5,7 +5,7 @@
 - [x] Inspect the initial repository, default branch, code, history, issues, and available CI configuration.
 - [x] Preserve the starting commit in the backup-before-agent recovery branch.
 - [x] Implement a documented flood-propagation model aligned with the repository name and existing C++17 build setup.
-- [x] Validate DEM structure, physical parameters, numeric ranges, and computational limits.
+- [x] Validate DEM structure, physical parameters, numeric ranges, total cell-step work, and time-series allocation limits.
 - [x] Account for precipitation, infiltration, boundary outflow, and stored water.
 - [x] Produce deterministic, documented CSV and JSON outputs.
 - [x] Add automated tests for normal operation, edge cases, invalid inputs, and mass conservation.
@@ -44,5 +44,5 @@ Built and tested a clean local source copy with GCC and Clang, repeated tests wi
 - Keep the runtime free of external dependencies; use Python's standard library only for the launcher and integration tests.
 - Treat the engine as an exploratory, regular-grid model. Do not claim GIS, river-network, calibrated hydraulic, or emergency-warning capability without source data and validation evidence.
 - Use closed grid boundaries by default. Boundary drainage is explicit and opt-in.
-- Reject malformed DEMs, non-finite parameters, and simulations exceeding documented size/time limits rather than silently truncating data.
+- Reject malformed DEMs, non-finite parameters, excessive cell-step work, and excessive time-series allocation rather than silently truncating data.
 - Preserve the repository's public visibility and do not add a license or external service.
