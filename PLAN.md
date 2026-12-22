@@ -12,8 +12,9 @@
 - [x] Add cross-platform continuous integration for build and tests.
 - [x] Document scope, assumptions, limitations, setup, run options, outputs, testing, configuration, and troubleshooting.
 - [x] Keep changelog and progress records current.
-- [ ] Verify the remote CI result and complete a fresh network clone/build/test.
-- [ ] Create and push the requested backup tag and a version release tag when a tag-writing interface is available.
+- [ ] Confirm completion of the full remote CI matrix; Ubuntu and Windows passed, macOS remained queued at the last check.
+- [ ] Complete a fresh network clone/build/test; the runtime cannot resolve github.com.
+- [ ] Create the requested backup tag and version release tag when a tag-writing interface is available.
 
 ## Prioritized milestones
 
@@ -31,11 +32,11 @@ Added a CLI, Python build launcher, sample elevation grid, final depth and water
 
 ### P3: Quality and automation
 
-Added integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macOS/Windows CI.
+Added integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macOS/Windows CI. Ubuntu and Windows jobs in Actions run #4 passed; macOS was still queued at the last check.
 
 ### P4: Verification and release readiness
 
-Built and tested the local source copy with GCC and Clang, repeated tests with AddressSanitizer and UndefinedBehaviorSanitizer, checked sample outputs, reviewed changes, and scanned for common credential patterns. Remote CI and a fresh network clone remain unverified because the execution environment cannot resolve github.com. The GitHub connector does not expose tag creation.
+Built and tested a clean local source copy with GCC and Clang, repeated tests with AddressSanitizer and UndefinedBehaviorSanitizer and -Werror, checked sample outputs, reviewed whitespace, and scanned for common credential patterns. Remote CI is partially verified. A true network clone and both requested tags remain blocked by the current tool environment.
 
 ## Design decisions
 
