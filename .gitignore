@@ -1,21 +1,26 @@
-# Operating system
+# Operating system and editor files
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/
 
-# Logs
+# Logs and local environment
 *.log
-
-# Environment files
+__pycache__/
+*.py[cod]
 .env
 .env.*
+!.env.example
 
-# C/C++
-build/
-cmake-build-*/
+# CMake build output
+/build*/
+/cmake-build*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Compiled artifacts
 *.o
 *.obj
 *.exe
@@ -24,8 +29,5 @@ cmake-build-*/
 *.a
 *.out
 
-# CMake
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
+# Simulation outputs
+/output/
