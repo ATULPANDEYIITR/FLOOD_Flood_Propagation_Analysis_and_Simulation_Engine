@@ -52,8 +52,8 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 ## Remaining work and blockers
 
 - Confirm the queued macOS job completes; do not report the full matrix as green until it does.
-- A fresh network clone could not be performed because github.com DNS resolution is unavailable in the execution environment. A clean local source copy was configured, built, tested, and run successfully.
-- The connector does not provide create-tag or release-publishing actions, so backup and version tags were not created.
+- A direct clone from the model runtime is blocked by DNS resolution. GitHub Actions performs a fresh checkout in an isolated runner and builds/tests that checkout; the local runtime cannot independently perform the network clone.
+- The connector does not expose direct tag/release creation. A dedicated workflow with contents: write scoped only to its release job now creates the backup and v1.0.0 tags after successful full CI; verify its first run before treating publication as complete.
 - No hosted deployment was attempted because the project is a command-line application and no deployment target exists.
 
 ## Follow-up hardening
@@ -68,3 +68,9 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 
 - Upgraded the workflow to actions/checkout v7.0.1 and actions/setup-python v7.1.0, pinned to the verified full commit SHAs. These releases use Node 24 and remove the Node 20 deprecation warning observed in CI.
 - Dependabot is configured to check GitHub Actions references weekly.
+
+## Release automation
+
+- Added a workflow triggered only by completion of the CI workflow for a push to main. It runs without checking out or executing untrusted PR code.
+- The release job alone receives contents: write. It validates or creates the backup-before-agent tag at the original commit, creates v1.0.0 at the successful CI commit, and publishes a source release with explicit exploratory-model limitations.
+- Release publication remains pending until the first full three-platform CI run succeeds and the release workflow is verified.

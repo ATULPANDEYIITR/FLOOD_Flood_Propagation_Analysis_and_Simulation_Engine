@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flood-release-v1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BACKUP_COMMIT: 9a6e4305453676f5cdbcac01a5d6ee88f36c85fe
+      RELEASE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Verify and create the original-state backup tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing_backup="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/backup-before-agent" --jq '.object.sha' 2>/dev/null || true)"
+          if [[ -n "$existing_backup" ]]; then
+            if [[ "$existing_backup" != "$BACKUP_COMMIT" ]]; then
+              echo "backup-before-agent tag exists but points to $existing_backup, expected $BACKUP_COMMIT" >&2
+              exit 1
+            fi
+            echo "Verified existing backup-before-agent tag."
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref='refs/tags/backup-before-agent' \
+              -f sha="$BACKUP_COMMIT" >/dev/null
+            echo "Created backup-before-agent tag."
+          fi
+
+      - name: Create the version tag and GitHub source release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "FLOOD v1.0.0 release already exists; leaving it unchanged."
+            exit 0
+          fi
+
+          existing_release_tag="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq '.object.sha' 2>/dev/null || true)"
+          if [[ -n "$existing_release_tag" ]]; then
+            if [[ "$existing_release_tag" != "$RELEASE_COMMIT" ]]; then
+              echo "v1.0.0 tag exists but does not point to the successful CI commit." >&2
+              exit 1
+            fi
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref='refs/tags/v1.0.0' \
+              -f sha="$RELEASE_COMMIT" >/dev/null
+          fi
+
+          gh release create v1.0.0 --verify-tag --title "FLOOD v1.0.0" --notes "## FLOOD v1.0.0
+
+          Initial feature-complete release of the FLOOD C++17 regular-grid flood propagation simulator.
+
+          ### Included
+          - Uniform rainfall and constant infiltration.
+          - Conservative neighbour surface-water routing and optional edge drainage.
+          - DEM CSV validation, bounded computation, and water-volume accounting.
+          - Final depth/water-surface CSV outputs and JSON summary.
+          - Cross-platform build and integration-test workflow.
+
+          ### Important limitation
+          This is an exploratory grid model, not a calibrated or validated operational flood forecast. Do not use it alone for emergency warnings, engineering design, or public-safety decisions. Site-specific use requires suitable data, calibration, independent validation, and expert review.
+
+          The release is created only after the main-branch CI matrix succeeds."

@@ -14,7 +14,7 @@
 - [x] Keep changelog and progress records current.
 - [ ] Confirm completion of the latest remote CI matrix; Ubuntu and Windows passed, macOS remained queued at the last check.
 - [ ] Complete a fresh network clone/build/test; the runtime cannot resolve github.com.
-- [ ] Create the requested backup tag and version release tag when a tag-writing interface is available.
+- [ ] Verify that the CI-gated release workflow creates the backup-before-agent tag and v1.0.0 release after the full main-branch matrix succeeds.
 
 ## Prioritized milestones
 
@@ -36,7 +36,7 @@ Added integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macO
 
 ### P4: Verification and release readiness
 
-Built and tested a clean local source copy with GCC and Clang, repeated tests with AddressSanitizer and UndefinedBehaviorSanitizer and -Werror, checked sample outputs, reviewed whitespace, and scanned for common credential patterns. Remote CI is partially verified. A true network clone and both requested tags remain blocked by the current tool environment.
+Built and tested a clean local source copy with GCC and Clang, repeated tests with AddressSanitizer and UndefinedBehaviorSanitizer and -Werror, checked sample outputs, reviewed whitespace, and scanned for common credential patterns. Remote CI is partially verified. The CI runner performs a fresh GitHub checkout. The release workflow now creates the two requested tags after the full main-branch CI matrix succeeds.
 
 ## Design decisions
 
