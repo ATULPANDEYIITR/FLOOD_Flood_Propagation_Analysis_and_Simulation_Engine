@@ -88,3 +88,8 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 ## macOS runner selection
 
 - Switched from the moving macos-latest alias to the explicitly supported macos-15-intel standard runner so the platform target is stable and the architecture is explicit.
+
+## README-driven verification
+
+- Added CLI help text for the documented safety limits and an assertion that protects it.
+- Added a CI step on all three platforms that runs the sample DEM through main.py --skip-build after a clean checkout, build, and CTest run. This exercises the documented launcher path as part of remote verification.

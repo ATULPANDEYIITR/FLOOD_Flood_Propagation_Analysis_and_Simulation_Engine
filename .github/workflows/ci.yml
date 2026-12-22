@@ -46,3 +46,6 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --build-config Release --output-on-failure
+
+      - name: Run the documented sample through the Python launcher
+        run: python main.py --skip-build --dem examples/elevation.csv --output-dir build/sample-output

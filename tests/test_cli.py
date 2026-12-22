@@ -42,6 +42,7 @@ class FloodSimulatorCliTests(unittest.TestCase):
         help_result = self.run_engine("--help")
         self.assertEqual(help_result.returncode, 0, help_result.stderr)
         self.assertIn("--rainfall-mm-per-hour", help_result.stdout)
+        self.assertIn("50,000,000 cell-step updates", help_result.stdout)
         version_result = self.run_engine("--version")
         self.assertEqual(version_result.returncode, 0, version_result.stderr)
         self.assertIn("1.0.0", version_result.stdout)

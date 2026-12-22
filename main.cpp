@@ -33,6 +33,11 @@ Options:
   --version                          Print version
   --help                             Show this help
 
+Safety limits:
+  Up to 1,000,000 cells and steps, 50,000,000 cell-step updates, and
+  250,000 total summary records (including the initial state). DEM elevation
+  values must be finite and within +/-1,000,000 metres.
+
 Outputs:
   depth_final.csv          Final water depth in metres
   water_surface_final.csv  Final terrain elevation plus water depth, in metres

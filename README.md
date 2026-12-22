@@ -135,7 +135,7 @@ Configure and build with testing enabled, then run:
 ctest --test-dir build --build-config Release --output-on-failure
 ~~~
 
-The integration suite exercises CLI help/version handling, missing and malformed inputs, CRLF-formatted DEMs, workload and output-size limits, rainfall/infiltration accounting, downslope routing, boundary drainage, generated outputs, and water-volume conservation. Tests use only Python's standard library.
+The integration suite exercises CLI help/version handling, missing and malformed inputs, CRLF-formatted DEMs, workload and output-size limits, rainfall/infiltration accounting, downslope routing, boundary drainage, generated outputs, and water-volume conservation. CI also runs the documented sample through the Python launcher on each platform. Tests use only Python's standard library.
 
 ## Architecture
 
