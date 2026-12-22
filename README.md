@@ -153,7 +153,7 @@ The application does not need credentials, network access, or environment variab
 
 ## CI and deployment
 
-GitHub Actions configures, builds, and tests the project on Ubuntu, macOS, and Windows for pushes to **main**, pull requests targeting **main**, and manual workflow dispatches. After a successful full CI run triggered by a push to **main**, a separate, write-scoped release workflow creates the **backup-before-agent** tag at the preserved starting commit and publishes the **v1.0.0** source release. Pull-request runs cannot publish releases. The repository is a command-line simulation tool and does not include a hosted service or production deployment target. Release binaries can be produced by building the **flood_simulator** CMake target on the target operating system.
+GitHub Actions configures, builds, and tests the project on Ubuntu, macOS, and Windows for pushes to **main**, pull requests targeting **main**, and manual workflow dispatches. After a successful full CI run triggered by a push to **main**, a separate, write-scoped release workflow creates the **backup-before-agent** tag at the preserved starting commit and publishes the **v1.0.0** source release. The published source release is available at [FLOOD v1.0.0](https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation_Analysis_and_Simulation_Engine/releases/tag/v1.0.0). Pull-request runs cannot publish releases. The repository is a command-line simulation tool and does not include a hosted service or production deployment target. Release binaries can be produced by building the **flood_simulator** CMake target on the target operating system.
 
 ## Troubleshooting
 

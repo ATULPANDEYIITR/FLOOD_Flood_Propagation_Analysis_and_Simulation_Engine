@@ -22,3 +22,8 @@ All notable changes to this project are documented here.
 
 - The model is exploratory and is not a calibrated or validated operational flood-risk tool.
 - No license, repository visibility, paid service, or external production resource was changed.
+
+### Release
+
+- Published the source release as [FLOOD v1.0.0](https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation_Analysis_and_Simulation_Engine/releases/tag/v1.0.0) after the complete Ubuntu, Windows, and macOS 15 Intel CI matrix passed.
+- Created and verified the immutable backup-before-agent tag at the original starting commit.

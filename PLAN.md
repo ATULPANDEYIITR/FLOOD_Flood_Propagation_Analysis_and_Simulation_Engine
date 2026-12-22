@@ -2,48 +2,57 @@
 
 ## Definition of done
 
-- [x] Inspect the initial repository, default branch, code, history, issues, and available CI configuration.
-- [x] Preserve the starting commit in the backup-before-agent recovery branch.
-- [x] Implement a documented flood-propagation model aligned with the repository name and existing C++17 build setup.
-- [x] Validate DEM structure, physical parameters, numeric ranges, total cell-step work, and time-series allocation limits.
+- [x] Inspect the original repository, default branch, source, history, issues, pull requests, and CI.
+- [x] Preserve the original state in both the backup-before-agent branch and tag.
+- [x] Implement the C++17 grid-based flood propagation engine.
+- [x] Validate DEM structure, physical parameters, numeric ranges, cell counts, time steps, total cell-step work, and time-series allocation.
 - [x] Account for precipitation, infiltration, boundary outflow, and stored water.
-- [x] Produce deterministic, documented CSV and versioned JSON outputs that preserve all runtime parameters and units.
-- [x] Add automated tests for normal operation, edge cases, invalid inputs, and mass conservation.
-- [x] Add cross-platform continuous integration with pinned Node 24 actions, credentials disabled after checkout, strict compiler warnings, Python syntax checks, concurrency cancellation, and bounded job timeouts.
-- [x] Document scope, assumptions, limitations, setup, run options, outputs, testing, configuration, and troubleshooting.
-- [x] Run the documented sample through the Python launcher in each clean CI checkout.
-- [x] Keep changelog and progress records current.
-- [ ] Confirm completion of the latest remote CI matrix; Ubuntu and Windows passed, macOS remained queued at the last check.
-- [ ] Complete a fresh network clone/build/test; the runtime cannot resolve github.com.
-- [ ] Verify that the CI-gated release workflow publishes the v1.0.0 GitHub Release through the Releases API after the full main-branch matrix succeeds. The backup and version tags have been created and checked; the version tag is anchored to the immutable, fully tested source commit.
+- [x] Produce final depth and water-surface CSVs plus versioned JSON output with full parameter and unit metadata.
+- [x] Add automated tests for normal operation, routing, drainage, malformed inputs, CRLF DEMs, workload guards, JSON metadata, and water balance.
+- [x] Add cross-platform CI with strict warnings, Python syntax checks, and documented sample execution.
+- [x] Pass the complete Ubuntu, Windows, and macOS 15 Intel CI matrix.
+- [x] Verify a clean GitHub Actions checkout builds, tests, and runs the documented sample on all three platforms.
+- [x] Complete README, CHANGELOG, .env.example, .gitignore, editor settings, and project tracking documentation.
+- [x] Publish the v1.0.0 source release after successful full CI.
+- [x] Verify the backup-before-agent and v1.0.0 tags point to their intended immutable commits.
 
-## Prioritized milestones
+## Delivered milestones
 
-### P0: Recoverability and baseline
+### P0: Recovery and baseline
 
-Recorded the original default-branch commit and preserved it before edits. Baseline: two placeholder commits, a CMake target that printed a message, a Python stub, no tests, no workflows, and no simulation documentation.
+The original default-branch commit was `9a6e4305453676f5cdbcac01a5d6ee88f36c85fe`. It is preserved by the `backup-before-agent` branch and tag. The starting code was a placeholder CMake target, Python stub, and minimal README, with no tests or CI.
 
 ### P1: Core simulation
 
-Implemented a C++17 grid engine with strict CSV parsing, validated runtime parameters, rainfall and infiltration, conservative neighbour routing, optional boundary drainage, and a water-volume balance. The runtime has no third-party dependencies.
+Implemented a dependency-free C++17 regular-grid model with strict DEM CSV parsing, uniform rainfall, constant infiltration, conservative orthogonal-neighbour surface routing, optional boundary drainage, and water-volume accounting.
 
-### P2: Usability and outputs
+### P2: Usability and reproducibility
 
-Added a CLI, Python build launcher, sample elevation grid, final depth and water-surface CSVs, JSON metrics, and a complete README with explicit model limitations.
+Added the command-line interface, Python CMake launcher, six-by-six sample grid, final depth/water-surface outputs, and a versioned JSON report that records model/schema version, units, every runtime parameter, mass balance, final state, and time series.
 
-### P3: Quality and automation
+### P3: Validation and automation
 
-Added integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macOS 15 Intel/Windows CI. Ubuntu and Windows jobs in Actions run #4 passed; macOS was still queued at the last check.
+Added eight integration tests, workload and allocation guards, CRLF input handling, GCC/Clang/MSVC strict warning treatment, pinned Node 24 GitHub Actions, Dependabot, CI concurrency and timeout controls, and Ubuntu/Windows/macOS 15 Intel matrix execution.
 
-### P4: Verification and release readiness
+### P4: Release and verification
 
-Built and tested a clean local source copy with GCC and Clang, repeated tests with AddressSanitizer and UndefinedBehaviorSanitizer and -Werror, checked sample outputs, reviewed whitespace, and scanned for common credential patterns. Remote CI is partially verified. The CI runner performs a fresh GitHub checkout. The release workflow now creates the two requested tags after the full main-branch CI matrix succeeds.
+GitHub Actions run #18 completed successfully on all three platforms, including the README-driven sample run. The release workflow completed successfully and published FLOOD v1.0.0. Both required tags were independently verified through the GitHub API.
 
-## Design decisions
+## Model boundaries
 
-- Retain C++17 and CMake as the primary implementation because they already define the repository's build system.
-- Keep the runtime free of external dependencies; use Python's standard library only for the launcher and integration tests.
-- Treat the engine as an exploratory, regular-grid model. Do not claim GIS, river-network, calibrated hydraulic, or emergency-warning capability without source data and validation evidence.
-- Use closed grid boundaries by default. Boundary drainage is explicit and opt-in.
-- Reject malformed DEMs, non-finite parameters, excessive cell-step work, and excessive time-series allocation rather than silently truncating data.
-- Preserve the repository's public visibility and do not add a license or external service.
+This is an exploratory, regular-grid rainfall/infiltration/surface-routing model. It is not calibrated or validated for operational flood forecasts. It does not currently model spatial rainfall, spatial soil properties, river inflows, drainage networks, buildings, culverts, momentum, backwater, groundwater, evaporation, sediment, or geospatial coordinate systems. Site-specific use requires appropriate data, calibration, independent validation, uncertainty analysis, and qualified professional review.
+
+## Technical decisions
+
+- Keep C++17 and CMake as the primary build system.
+- Keep runtime dependencies at zero; Python standard library is used only for the launcher and integration tests.
+- Use closed boundaries by default; edge drainage is explicit and opt-in.
+- Reject malformed or over-budget input rather than silently truncating work.
+- Keep the backup and version tags immutable. The v1.0.0 tag points to the fully tested source commit `0d3d3cf98a0672388967b94b9add9184f462b36f`; later commits only completed release automation and tracking documentation.
+- Do not add a hosted deployment target, new paid services, or a license.
+
+## Outstanding limitations
+
+- A direct clone from the model execution container was blocked by DNS resolution. GitHub Actions performed a fresh checkout from GitHub and independently completed configuration, strict build, tests, and the README-driven sample on Ubuntu, Windows, and macOS 15 Intel.
+- No real-world DEM, rainfall observations, calibration dataset, or independent hydrological validation dataset was supplied. The model remains exploratory, not operational.
+- The application is a command-line tool and has no hosted service to deploy.
