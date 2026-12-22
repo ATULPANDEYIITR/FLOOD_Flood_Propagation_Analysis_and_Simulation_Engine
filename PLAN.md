@@ -7,7 +7,7 @@
 - [x] Implement a documented flood-propagation model aligned with the repository name and existing C++17 build setup.
 - [x] Validate DEM structure, physical parameters, numeric ranges, total cell-step work, and time-series allocation limits.
 - [x] Account for precipitation, infiltration, boundary outflow, and stored water.
-- [x] Produce deterministic, documented CSV and JSON outputs.
+- [x] Produce deterministic, documented CSV and versioned JSON outputs that preserve all runtime parameters and units.
 - [x] Add automated tests for normal operation, edge cases, invalid inputs, and mass conservation.
 - [x] Add cross-platform continuous integration with pinned Node 24 actions, concurrency cancellation, and bounded job timeouts.
 - [x] Document scope, assumptions, limitations, setup, run options, outputs, testing, configuration, and troubleshooting.

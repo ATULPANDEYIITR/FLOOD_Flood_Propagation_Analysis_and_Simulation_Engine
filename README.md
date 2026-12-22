@@ -125,7 +125,7 @@ The output directory contains:
 
 The output files are replaced when a later simulation writes to the same output directory. Keep a separate output directory when previous results must be retained.
 
-The **summary.json** mass-balance section reports precipitation, infiltration, boundary outflow, final stored water, and the residual error in cubic metres. A non-zero residual can arise from floating-point rounding; large residuals should be treated as a failed simulation result and investigated.
+The **summary.json** file includes model and schema versions, units, every command-line simulation parameter, the water-volume balance, final metrics, and sampled time series. Its mass-balance section reports precipitation, infiltration, boundary outflow, final stored water, and the residual error in cubic metres. A non-zero residual can arise from floating-point rounding; large residuals should be treated as a failed simulation result and investigated.
 
 ## Tests
 

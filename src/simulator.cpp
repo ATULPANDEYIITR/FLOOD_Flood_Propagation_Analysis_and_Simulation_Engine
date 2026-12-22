@@ -18,6 +18,7 @@ constexpr double kMaximumParameterValue = 1'000'000.0;
 constexpr double kMaximumSteps = 1'000'000.0;
 constexpr double kMaximumTimeSeriesPoints = 250'000.0;
 constexpr double kMaximumCellSteps = 50'000'000.0;
+constexpr const char* kModelVersion = "1.0.0";
 
 std::string trim(std::string value) {
     const auto first = value.find_first_not_of(" \t\r\n");
@@ -393,10 +394,26 @@ void write_results(const Result& result, const Config& config) {
     summary << std::setprecision(12);
     summary << "{\n"
             << "  \"model\": \"FLOOD Flood Propagation Analysis and Simulation Engine\",\n"
+            << "  \"model_version\": \"" << kModelVersion << "\",\n"
+            << "  \"summary_schema_version\": 1,\n"
             << "  \"model_scope\": \"simplified grid-based rainfall, infiltration and surface-routing model\",\n"
+            << "  \"elevation_units\": \"m\",\n"
+            << "  \"water_depth_units\": \"m\",\n"
+            << "  \"volume_units\": \"m^3\",\n"
             << "  \"rows\": " << rows << ",\n"
             << "  \"columns\": " << columns << ",\n"
             << "  \"cell_size_m\": " << config.cell_size_m << ",\n"
+            << "  \"configuration\": {\n"
+            << "    \"rainfall_mm_per_hour\": " << config.rainfall_mm_per_hour << ",\n"
+            << "    \"duration_hours\": " << config.duration_hours << ",\n"
+            << "    \"time_step_seconds\": " << config.time_step_seconds << ",\n"
+            << "    \"cell_size_m\": " << config.cell_size_m << ",\n"
+            << "    \"infiltration_mm_per_hour\": " << config.infiltration_mm_per_hour << ",\n"
+            << "    \"routing_rate_per_second\": " << config.routing_rate_per_second << ",\n"
+            << "    \"edge_drainage_rate_per_second\": " << config.edge_drainage_rate_per_second << ",\n"
+            << "    \"flood_depth_threshold_m\": " << config.flood_depth_threshold_m << ",\n"
+            << "    \"output_interval_steps\": " << config.output_interval_steps << "\n"
+            << "  },\n"
             << "  \"duration_seconds\": " << result.final_metrics.elapsed_seconds << ",\n"
             << "  \"steps\": " << result.steps << ",\n"
             << "  \"rainfall_mm_per_hour\": " << config.rainfall_mm_per_hour << ",\n"

@@ -74,6 +74,15 @@ class FloodSimulatorCliTests(unittest.TestCase):
                 self.assertAlmostEqual(depth, 0.005, places=8)
 
         summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+        configuration = summary["configuration"]
+        self.assertEqual(summary["model_version"], "1.0.0")
+        self.assertEqual(summary["summary_schema_version"], 1)
+        self.assertEqual(summary["elevation_units"], "m")
+        self.assertEqual(summary["volume_units"], "m^3")
+        self.assertEqual(configuration["rainfall_mm_per_hour"], 10.0)
+        self.assertEqual(configuration["time_step_seconds"], 60.0)
+        self.assertEqual(configuration["routing_rate_per_second"], 0.0)
+        self.assertEqual(configuration["output_interval_steps"], 20)
         balance = summary["mass_balance"]
         self.assertAlmostEqual(balance["precipitation_m3"], 4.0, places=8)
         self.assertAlmostEqual(balance["infiltration_m3"], 2.0, places=8)

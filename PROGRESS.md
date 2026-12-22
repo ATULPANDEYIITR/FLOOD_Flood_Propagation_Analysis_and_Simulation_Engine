@@ -74,3 +74,8 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 - Added a workflow triggered only by completion of the CI workflow for a push to main. It runs without checking out or executing untrusted PR code.
 - The release job alone receives contents: write. It validates or creates the backup-before-agent tag at the original commit, creates v1.0.0 at the successful CI commit, and publishes a source release with explicit exploratory-model limitations.
 - Release publication remains pending until the first full three-platform CI run succeeds and the release workflow is verified.
+
+## Output reproducibility
+
+- Added model and summary-schema versions, explicit measurement units, and a complete echo of all runtime parameters to summary.json.
+- Added integration assertions to protect the JSON configuration metadata and documented it in README.md.
