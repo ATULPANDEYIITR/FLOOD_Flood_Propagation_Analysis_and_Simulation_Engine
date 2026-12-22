@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build and test (\${{ matrix.os }})
-    runs-on: \${{ matrix.os }}
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:

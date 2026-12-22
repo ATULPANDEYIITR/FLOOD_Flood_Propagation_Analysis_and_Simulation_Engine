@@ -26,7 +26,7 @@ if(BUILD_TESTING)
     if(Python3_Interpreter_FOUND)
         add_test(
             NAME flood_cli_integration
-            COMMAND "\${Python3_EXECUTABLE}" "\${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.py"
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.py"
                     --executable "$<TARGET_FILE:flood_simulator>"
         )
     else()
