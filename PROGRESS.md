@@ -2,11 +2,11 @@
 
 ## Final status
 
-The implementation, documentation, tests, CI, backup tags, and v1.0.0 source release are complete. The changes were committed directly to `main` using fast-forward ref updates only.
+The implementation, documentation, tests, CI, backup tags, and v1.0.0 source release are complete. The latest main documentation commit is `a94cf00f2f3fa74dccda8cc6a4453a261da6f4ac`. The changes were committed directly to `main` using fast-forward ref updates only.
 
 - Repository: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation_Analysis_and_Simulation_Engine
-- Successful full CI: run #18, commit `1ede7ed88847f8545865c85146cdbf978fd7bf8d`.
-- Successful release workflow: run `51087946899`.
+- Successful full CI: run #19, commit `a94cf00f2f3fa74dccda8cc6a4453a261da6f4ac` (Ubuntu, Windows, macOS 15 Intel).
+- Successful release workflow publication: run `51087946899`; final idempotent release verification after the last documentation commit: run `51088415776`.
 - Published release: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation_Analysis_and_Simulation_Engine/releases/tag/v1.0.0
 - Original commit: `9a6e4305453676f5cdbcac01a5d6ee88f36c85fe`.
 - Latest source commit included in v1.0.0: `0d3d3cf98a0672388967b94b9add9184f462b36f`.
@@ -66,6 +66,7 @@ The workflow completed successfully. It verified the backup tag, checked the imm
 - `0d3d3cf`: release source commit and version tag.
 - `2d3e59f`: release API publication implementation.
 - `1ede7ed`: immutable tested v1.0.0 tag validation.
+- `a94cf00`: final README, changelog, plan, and project-status update.
 
 ## Assumptions and limitations
 
@@ -77,3 +78,8 @@ The workflow completed successfully. It verified the backup tag, checked the imm
 ## Remaining domain work
 
 No code or CI blocker remains for the defined v1.0.0 scope. Operational flood-risk use remains outside that scope until suitable GIS terrain inputs, hydrological calibration, independent validation, and expert review are available.
+
+## Final remote verification
+
+- GitHub Actions CI run #19 completed successfully on Ubuntu, Windows, and macOS 15 Intel for the final documentation commit `a94cf00f2f3fa74dccda8cc6a4453a261da6f4ac`.
+- The release workflow completed successfully again on the final main state (run `51088415776`) and confirmed the already-published v1.0.0 release and tags are valid.
