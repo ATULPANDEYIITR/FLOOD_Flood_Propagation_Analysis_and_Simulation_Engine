@@ -2,7 +2,7 @@
 
 ## Current status
 
-The implementation and documentation are committed directly to main. Latest main commit: a9f6cb54dbf587de90115c367c68cc6b6c20fece. The original state remains preserved on backup-before-agent.
+The implementation and documentation are committed directly to main. Latest simulation and CI configuration commit: a9f6cb54dbf587de90115c367c68cc6b6c20fece; later commits update documentation and verification records. The original state remains preserved on backup-before-agent.
 
 Local clean-source builds and tests pass. GitHub Actions run #5 has successful Ubuntu and Windows jobs; the macOS job was still queued at the last check.
 
