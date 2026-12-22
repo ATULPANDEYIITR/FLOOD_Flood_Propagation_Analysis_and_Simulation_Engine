@@ -15,7 +15,7 @@
 - [x] Keep changelog and progress records current.
 - [ ] Confirm completion of the latest remote CI matrix; Ubuntu and Windows passed, macOS remained queued at the last check.
 - [ ] Complete a fresh network clone/build/test; the runtime cannot resolve github.com.
-- [ ] Verify that the CI-gated release workflow publishes the v1.0.0 GitHub Release through the Releases API after the full main-branch matrix succeeds. The backup and version tags have been created and checked.
+- [ ] Verify that the CI-gated release workflow publishes the v1.0.0 GitHub Release through the Releases API after the full main-branch matrix succeeds. The backup and version tags have been created and checked; the version tag is anchored to the immutable, fully tested source commit.
 
 ## Prioritized milestones
 

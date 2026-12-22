@@ -104,3 +104,8 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 - The v1.0.0 tag was created at the fully CI-tested source commit.
 - The first release publication attempt failed because gh release create requires a local Git repository even though the workflow intentionally does not check out code. Replaced it with the GitHub Releases REST API, which works without a clone.
 - Publication is pending the next successful full three-platform CI run and subsequent release workflow verification.
+
+## Immutable release tag verification
+
+- The v1.0.0 tag was created at commit 0d3d3cf98a0672388967b94b9add9184f462b36f, which passed the full Ubuntu, Windows, and macOS 15 Intel CI matrix. The tag must remain immutable; subsequent main commits contain documentation and release-workflow maintenance only.
+- The release workflow now verifies the fixed v1.0.0 tag target rather than trying to move the tag to a later automation-only commit. It publishes via GitHub's Releases API without requiring a local clone.

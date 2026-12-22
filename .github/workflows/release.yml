@@ -27,6 +27,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       BACKUP_COMMIT: 9a6e4305453676f5cdbcac01a5d6ee88f36c85fe
       RELEASE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+      VERSION_COMMIT: 0d3d3cf98a0672388967b94b9add9184f462b36f
     steps:
       - name: Verify and create the original-state backup tag
         shell: bash
@@ -60,14 +61,14 @@ jobs:
           release_sha_file="$RUNNER_TEMP/flood-release-tag-sha"
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq '.object.sha' >"$release_sha_file" 2>/dev/null; then
             existing_release_tag="$(cat "$release_sha_file")"
-            if [[ "$existing_release_tag" != "$RELEASE_COMMIT" ]]; then
-              echo "v1.0.0 tag exists but does not point to the successful CI commit." >&2
+            if [[ "$existing_release_tag" != "$VERSION_COMMIT" ]]; then
+              echo "v1.0.0 tag exists but does not point to the verified release source commit." >&2
               exit 1
             fi
           else
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
               -f ref='refs/tags/v1.0.0' \
-              -f sha="$RELEASE_COMMIT" >/dev/null
+              -f sha="$VERSION_COMMIT" >/dev/null
           fi
 
           notes_file="$RUNNER_TEMP/flood-v1.0.0-release-notes.md"
@@ -91,7 +92,6 @@ jobs:
 
           gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
             -f tag_name='v1.0.0' \
-            -f target_commitish="$RELEASE_COMMIT" \
             -f name='FLOOD v1.0.0' \
             -f body="$(cat "$notes_file")" \
             -F draft=false \
