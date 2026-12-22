@@ -3,37 +3,39 @@
 ## Definition of done
 
 - [x] Inspect the initial repository, default branch, code, history, issues, and available CI configuration.
-- [x] Preserve the starting commit in a dedicated backup branch.
-- [ ] Implement a documented flood-propagation model aligned with the repository name and existing C++17 build setup.
-- [ ] Validate DEM structure, physical parameters, numeric ranges, and computational limits.
-- [ ] Account for precipitation, infiltration, boundary outflow, and stored water.
-- [ ] Produce deterministic, documented CSV and JSON outputs.
-- [ ] Add automated tests for normal operation, edge cases, invalid inputs, and mass conservation.
-- [ ] Add cross-platform continuous integration for build and tests.
-- [ ] Document scope, assumptions, limitations, setup, run options, outputs, testing, configuration, and troubleshooting.
-- [ ] Keep changelog and progress records current; provide an evidence-based verification report.
+- [x] Preserve the starting commit in the backup-before-agent recovery branch.
+- [x] Implement a documented flood-propagation model aligned with the repository name and existing C++17 build setup.
+- [x] Validate DEM structure, physical parameters, numeric ranges, and computational limits.
+- [x] Account for precipitation, infiltration, boundary outflow, and stored water.
+- [x] Produce deterministic, documented CSV and JSON outputs.
+- [x] Add automated tests for normal operation, edge cases, invalid inputs, and mass conservation.
+- [x] Add cross-platform continuous integration for build and tests.
+- [x] Document scope, assumptions, limitations, setup, run options, outputs, testing, configuration, and troubleshooting.
+- [x] Keep changelog and progress records current.
+- [ ] Verify the remote CI result and complete a fresh network clone/build/test.
+- [ ] Create and push the requested backup tag and a version release tag when a tag-writing interface is available.
 
 ## Prioritized milestones
 
 ### P0: Recoverability and baseline
 
-Record the original default-branch commit and preserve it before edits. Baseline: two placeholder commits, a CMake target that prints a message, a Python stub, no tests, no workflows, and no simulation documentation.
+Recorded the original default-branch commit and preserved it before edits. Baseline: two placeholder commits, a CMake target that printed a message, a Python stub, no tests, no workflows, and no simulation documentation.
 
 ### P1: Core simulation
 
-Implement a C++17 grid engine with strict CSV parsing, validated runtime parameters, rainfall and infiltration, conservative neighbour routing, optional boundary drainage, and a water-volume balance. Keep the model deterministic and dependency-free.
+Implemented a C++17 grid engine with strict CSV parsing, validated runtime parameters, rainfall and infiltration, conservative neighbour routing, optional boundary drainage, and a water-volume balance. The runtime has no third-party dependencies.
 
 ### P2: Usability and outputs
 
-Add a clear CLI, a Python build launcher, a sample elevation grid, stable CSV/JSON outputs, and a complete README with explicit model limitations.
+Added a CLI, Python build launcher, sample elevation grid, final depth and water-surface CSVs, JSON metrics, and a complete README with explicit model limitations.
 
 ### P3: Quality and automation
 
-Add repeatable integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macOS/Windows CI.
+Added integration tests, compiler warnings, CMake/CTest support, and Ubuntu/macOS/Windows CI.
 
 ### P4: Verification and release readiness
 
-Build and test from a clean local source copy, inspect repository changes, check for accidental secrets, update the changelog and progress log, and verify the pushed default-branch state. Create a version tag only if the available GitHub write interface supports tag creation.
+Built and tested the local source copy with GCC and Clang, repeated tests with AddressSanitizer and UndefinedBehaviorSanitizer, checked sample outputs, reviewed changes, and scanned for common credential patterns. Remote CI and a fresh network clone remain unverified because the execution environment cannot resolve github.com. The GitHub connector does not expose tag creation.
 
 ## Design decisions
 
