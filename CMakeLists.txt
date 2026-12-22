@@ -16,9 +16,9 @@ target_include_directories(flood_simulator PRIVATE include)
 target_compile_features(flood_simulator PRIVATE cxx_std_17)
 
 if(MSVC)
-    target_compile_options(flood_simulator PRIVATE /W4 /permissive-)
+    target_compile_options(flood_simulator PRIVATE /W4 /WX /permissive-)
 else()
-    target_compile_options(flood_simulator PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(flood_simulator PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 endif()
 
 if(BUILD_TESTING)

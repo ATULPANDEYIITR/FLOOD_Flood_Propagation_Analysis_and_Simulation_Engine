@@ -11,7 +11,7 @@ All notable changes to this project are documented here.
 - Final water-depth and water-surface CSV files plus a versioned, self-describing JSON summary with every runtime parameter, units, water balance, and time series.
 - Python standard-library build launcher and integration tests.
 - Sample elevation grid, CMake/CTest integration, cross-platform GitHub Actions CI, and tests for workload/time-series guards.
-- Project plan, progress log, model scope, setup, usage, and troubleshooting documentation.
+- Project plan, progress log, versioned reproducibility metadata, strict cross-platform CI quality gates, release automation, model scope, setup, usage, and troubleshooting documentation.
 
 ### Changed
 

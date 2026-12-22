@@ -79,3 +79,8 @@ GitHub Actions run #5: https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation
 
 - Added model and summary-schema versions, explicit measurement units, and a complete echo of all runtime parameters to summary.json.
 - Added integration assertions to protect the JSON configuration metadata and documented it in README.md.
+
+## CI quality gates
+
+- Turned compiler warnings into build errors for GCC, Clang, and MSVC.
+- Added Python syntax compilation to CI and disabled persisted checkout credentials in the read-only build job.
