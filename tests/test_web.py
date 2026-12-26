@@ -79,7 +79,7 @@ class FloodWebApiTests(unittest.TestCase):
 
         assets = self.client.get("/assets/app.js")
         self.assertEqual(assets.status_code, 200)
-        self.assertIn("create_simulations", assets.text.replace("create_simulations", "create_simulations"))
+        self.assertIn("/api/v1/simulations", assets.text)
 
     def test_limits_endpoint_and_optional_api_key(self) -> None:
         limits = self.client.get("/api/v1/limits")
