@@ -21,8 +21,8 @@ RUN cmake -S . -B build \
 
 FROM python:3.12-slim-bookworm AS runtime
 
-RUN apt-get update \\
-    && apt-get install -y --no-install-recommends libstdc++6 \\
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
