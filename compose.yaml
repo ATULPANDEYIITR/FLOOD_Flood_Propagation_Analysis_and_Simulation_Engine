@@ -11,6 +11,7 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       FLOOD_API_KEY: ${FLOOD_API_KEY:?Set FLOOD_API_KEY in .env before starting}
+      FLOOD_ALLOWED_HOSTS: ${FLOOD_ALLOWED_HOSTS:-localhost,127.0.0.1}
       FLOOD_DATA_DIR: /app/data
       FLOOD_SIMULATOR_BIN: /app/bin/flood_simulator
     volumes:
