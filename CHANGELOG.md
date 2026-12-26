@@ -10,6 +10,7 @@ All notable changes to this project are documented here.
 - Versioned FastAPI service for bounded simulation execution, persistent run manifests, health checks, limits discovery, and allowlisted artifact downloads.
 - Optional API-key enforcement, request-size and DEM validation, work/concurrency/time limits, and restrictive browser security headers.
 - Multi-stage non-root Docker image and hardened Docker Compose deployment with a persistent data volume, read-only root filesystem, dropped capabilities, and resource limits.
+- Bounded dashboard response time series with preserved endpoints while retaining full-resolution engine JSON artifacts.
 - Application, API, deployment, and security documentation plus HTTP integration and container smoke tests.
 
 ### Fixed
