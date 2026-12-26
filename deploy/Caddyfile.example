@@ -1,0 +1,6 @@
+# Replace with a DNS name you control. Caddy obtains and renews HTTPS
+# certificates automatically when the host is publicly reachable on 80/443.
+flood.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8000
+}

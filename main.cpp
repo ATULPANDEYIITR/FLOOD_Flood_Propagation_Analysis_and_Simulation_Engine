@@ -4,11 +4,17 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <locale>
+#include <sstream>
+#include <stdexcept>
 #include <string>
 
 namespace {
 
-constexpr const char* kVersion = "1.0.0";
+#ifndef FLOOD_VERSION
+#error "FLOOD_VERSION must be supplied by the CMake build"
+#endif
+constexpr const char* kVersion = FLOOD_VERSION;
 
 void print_usage(std::ostream& output) {
     output << R"(FLOOD Flood Propagation Analysis and Simulation Engine
@@ -50,14 +56,15 @@ or engineering design without calibration and independent validation.
 }
 
 double parse_double(const std::string& text, const std::string& option) {
-    std::size_t consumed = 0;
+    std::istringstream parser(text);
+    parser.imbue(std::locale::classic());
+
     double value = 0.0;
-    try {
-        value = std::stod(text, &consumed);
-    } catch (const std::exception&) {
-        throw std::invalid_argument(option + " requires a numeric value");
+    if (!(parser >> value)) {
+        throw std::invalid_argument(option + " requires a finite numeric value");
     }
-    if (consumed != text.size() || !std::isfinite(value)) {
+    parser >> std::ws;
+    if (!parser.eof() || !std::isfinite(value)) {
         throw std::invalid_argument(option + " requires a finite numeric value");
     }
     return value;

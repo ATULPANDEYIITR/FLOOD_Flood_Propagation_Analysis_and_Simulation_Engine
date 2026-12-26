@@ -4,6 +4,7 @@
 #include <cmath>
 #include <fstream>
 #include <iomanip>
+#include <locale>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -18,7 +19,10 @@ constexpr double kMaximumParameterValue = 1'000'000.0;
 constexpr double kMaximumSteps = 1'000'000.0;
 constexpr double kMaximumTimeSeriesPoints = 250'000.0;
 constexpr double kMaximumCellSteps = 50'000'000.0;
-constexpr const char* kModelVersion = "1.0.0";
+#ifndef FLOOD_VERSION
+#error "FLOOD_VERSION must be supplied by the CMake build"
+#endif
+constexpr const char* kModelVersion = FLOOD_VERSION;
 
 std::string trim(std::string value) {
     const auto first = value.find_first_not_of(" \t\r\n");
@@ -36,16 +40,19 @@ double parse_csv_number(const std::string& token, const std::size_t line, const 
                                  ", column " + std::to_string(column));
     }
 
-    std::size_t consumed = 0;
+    std::istringstream parser(value);
+    parser.imbue(std::locale::classic());
     double parsed = 0.0;
-    try {
-        parsed = std::stod(value, &consumed);
-    } catch (const std::exception&) {
+    if (!(parser >> parsed)) {
         throw std::runtime_error("invalid elevation value at line " + std::to_string(line) +
                                  ", column " + std::to_string(column));
     }
-    if (consumed != value.size() || !std::isfinite(parsed) ||
-        std::abs(parsed) > kMaximumAbsoluteElevationM) {
+    parser >> std::ws;
+    if (!parser.eof()) {
+        throw std::runtime_error("invalid elevation value at line " + std::to_string(line) +
+                                 ", column " + std::to_string(column));
+    }
+    if (!std::isfinite(parsed) || std::abs(parsed) > kMaximumAbsoluteElevationM) {
         throw std::runtime_error("elevation must be finite and within +/-1,000,000 metres at line " +
                                  std::to_string(line) + ", column " + std::to_string(column));
     }
@@ -95,6 +102,7 @@ void write_grid_csv(const std::filesystem::path& path,
     if (!output) {
         throw std::runtime_error("unable to write output file: " + path.string());
     }
+    output.imbue(std::locale::classic());
     output << std::setprecision(10);
     for (std::size_t row = 0; row < rows; ++row) {
         for (std::size_t column = 0; column < columns; ++column) {
@@ -391,6 +399,7 @@ void write_results(const Result& result, const Config& config) {
     if (!summary) {
         throw std::runtime_error("unable to write summary.json in " + config.output_dir.string());
     }
+    summary.imbue(std::locale::classic());
     summary << std::setprecision(12);
     summary << "{\n"
             << "  \"model\": \"FLOOD Flood Propagation Analysis and Simulation Engine\",\n"

@@ -13,7 +13,9 @@ FLOOD is a C++17 command-line application for reproducible, exploratory flood pr
 - Closed grid edges by default, with optional explicit edge drainage.
 - Water-volume accounting for precipitation, infiltration, boundary outflow, and stored water.
 - Final water-depth and water-surface grids plus a machine-readable JSON summary and sampled time series.
-- Input validation, bounded grid/time-series sizes, CMake build, Python standard-library integration tests, and cross-platform GitHub Actions CI.
+- Locale-independent numeric input/output, CMake-sourced application versioning, bounded grid/time-series sizes, Python standard-library tests, and cross-platform GitHub Actions CI.
+- Optional FastAPI web application with a responsive dashboard, validated DEM uploads, simulation API, heatmap preview, time-series chart, and downloadable artifacts.
+- Self-hosted Docker deployment with a multi-stage image, non-root runtime, API-key protection, resource limits, and persistent simulation storage.
 
 ## Model and assumptions
 
@@ -39,9 +41,11 @@ The model does **not** currently represent spatially varying rainfall, soil laye
 
 - CMake 3.20 or newer.
 - A C++17 compiler (GCC, Clang, or MSVC).
-- Python 3.8 or newer for the main.py launcher and integration tests. The simulator binary itself does not require Python.
+- Python 3.10 or newer for the original main.py launcher and C++ CLI integration tests. The simulator binary itself does not require Python.
+- Python 3.11 or newer for the optional web application.
+- Docker Engine and the Docker Compose plugin for container deployment.
 
-No third-party C++ or Python packages are required.
+The C++ engine and standalone CLI have no third-party runtime dependencies. The web application dependencies are pinned in requirements-app.txt.
 
 ## Build
 
@@ -135,7 +139,14 @@ Configure and build with testing enabled, then run:
 ctest --test-dir build --build-config Release --output-on-failure
 ~~~
 
-The integration suite exercises CLI help/version handling, missing and malformed inputs, CRLF-formatted DEMs, workload and output-size limits, rainfall/infiltration accounting, downslope routing, boundary drainage, generated outputs, and water-volume conservation. CI also runs the documented sample through the Python launcher on each platform. Tests use only Python's standard library.
+The C++ CLI integration suite exercises help/version handling, missing and malformed inputs, locale-independent decimal parsing, CRLF-formatted DEMs, workload and output-size limits, rainfall/infiltration accounting, the shorter final time step, downslope routing, boundary drainage, generated outputs, and water-volume conservation. The web API suite exercises health and security headers, API-key enforcement, DEM validation, workload rejection, actual engine invocation, persisted manifests, and artifact downloads. CI also runs the documented sample through the Python launcher on each platform and builds/smoke-tests the Docker image on Ubuntu.
+
+Run the web tests after building the C++ executable and installing their test dependencies:
+
+~~~bash
+python -m pip install -r requirements-test.txt
+python -m unittest discover -s tests -p "test_web.py" -v
+~~~
 
 ## Architecture
 
@@ -144,16 +155,41 @@ The integration suite exercises CLI help/version handling, missing and malformed
     main.cpp                      Command-line interface and process exit handling
     main.py                       CMake build-and-run convenience launcher
     examples/elevation.csv        Small sample elevation grid
-    tests/test_cli.py              CLI integration tests
-    .github/workflows/ci.yml       Ubuntu, macOS, and Windows build/test workflow
+    tests/test_cli.py              C++ CLI integration tests
+    tests/test_web.py              Web API and engine integration tests
+    app/main.py                    FastAPI application, validation, execution and artifact API
+    app/static/                    Responsive dashboard, heatmap and time-series visualisation
+    Dockerfile                     Multi-stage production container
+    compose.yaml                   Hardened self-hosted deployment
+    docs/                          Application, API, deployment and security guides
+    .github/workflows/ci.yml       Cross-platform builds, tests and container smoke test
 
 ## Configuration and environment
 
-The application does not need credentials, network access, or environment variables. All simulation settings are supplied as command-line arguments. **.env.example** is provided to make this explicit; do not place secrets in repository files.
+The standalone C++ simulator does not need credentials or network access. The web application reads **FLOOD_API_KEY** and optional data/binary paths from its environment. Docker Compose requires a unique high-entropy API key from the local, ignored **.env** file. Generate one with **python -c "import secrets; print(secrets.token_urlsafe(48))"** and copy the structure from **.env.example**. Never commit a populated **.env** file.
 
 ## CI and deployment
 
-GitHub Actions configures, builds, and tests the project on Ubuntu, macOS, and Windows for pushes to **main**, pull requests targeting **main**, and manual workflow dispatches. After a successful full CI run triggered by a push to **main**, a separate, write-scoped release workflow creates the **backup-before-agent** tag at the preserved starting commit and publishes the **v1.0.0** source release. The published source release is available at [FLOOD v1.0.0](https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation_Analysis_and_Simulation_Engine/releases/tag/v1.0.0). Pull-request runs cannot publish releases. The repository is a command-line simulation tool and does not include a hosted service or production deployment target. Release binaries can be produced by building the **flood_simulator** CMake target on the target operating system.
+GitHub Actions configures, builds, and tests the project on Ubuntu, macOS, and Windows for pushes to **main**, pull requests targeting **main**, and manual workflow dispatches. It also runs the web API integration tests and builds/smoke-tests the production Docker image on Ubuntu. After a successful full CI run triggered by a push to **main**, a separate, write-scoped release workflow manages the **backup-before-agent** tag and the published **v1.0.0** source release. Pull-request runs cannot publish releases. The release is available at [FLOOD v1.0.0](https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation_Analysis_and_Simulation_Engine/releases/tag/v1.0.0).
+
+### Browser application and deployment
+
+The optional browser dashboard and versioned HTTP API can be run locally or in Docker. For local app and API setup, see [docs/APP_GUIDE.md](docs/APP_GUIDE.md). The production deployment and operations runbook is [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Endpoint details are in [docs/API.md](docs/API.md), and deployment security controls are in [docs/SECURITY.md](docs/SECURITY.md).
+
+Quick container deployment:
+
+~~~bash
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+# Paste the generated value into FLOOD_API_KEY in .env.
+docker compose build
+docker compose up -d
+docker compose ps
+~~~
+
+Open **http://127.0.0.1:8000** and enter the API key in the dashboard. The supplied Compose configuration binds only to host loopback, stores simulation runs in the persistent **flood-simulation-data** volume, runs the application as a non-root user, drops Linux capabilities, uses a read-only root filesystem, and limits container resources. It does not include a public TLS endpoint. For remote use, place an HTTPS reverse proxy or managed TLS load balancer in front of the service and configure request-size limits, rate limiting, monitoring, backups, and access controls. A sample Caddy configuration is provided at **deploy/Caddyfile.example**.
+
+The web app uses a synchronous simulation request, so the browser remains in a processing state until the C++ job finishes. API and engine limits bound the cost of each request. The dashboard preview is capped at 120 × 120 cells; exported CSVs retain full resolution.
 
 ## Troubleshooting
 

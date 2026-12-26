@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1421">
+  <meta name="description" content="Run exploratory grid-based flood propagation simulations with the FLOOD simulation engine.">
+  <title>FLOOD | Simulation Studio</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="FLOOD Simulation Studio home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span><strong>FLOOD</strong><small>SIMULATION STUDIO</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="engine-status"><span class="status-dot"></span> ENGINE READY</span>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">API docs ↗</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">GRID-BASED HYDROLOGICAL EXPLORATION</div>
+        <h1>Understand how water <span>moves across terrain.</span></h1>
+        <p>Configure rainfall, infiltration and surface routing. Run a reproducible simulation and inspect the resulting depth field and water balance.</p>
+        <div class="model-warning" role="note">
+          <span class="warning-icon" aria-hidden="true">!</span>
+          <span><strong>Exploratory model only.</strong> Results are not calibrated or validated for emergency warnings, engineering design or public-safety decisions.</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Simulation workspace">
+        <aside class="control-panel">
+          <div class="panel-heading">
+            <div><span class="section-index">01 / CONFIGURE</span><h2>Simulation setup</h2></div>
+            <span class="step-pill">INPUT</span>
+          </div>
+
+          <form id="simulation-form">
+            <div class="field-group">
+              <label for="dem-file">Elevation grid <span class="required">REQUIRED</span></label>
+              <label class="upload-zone" for="dem-file" id="upload-zone">
+                <span class="upload-icon" aria-hidden="true">↑</span>
+                <strong id="file-name">Choose a DEM CSV</strong>
+                <small id="file-meta">Headerless rectangular grid · elevations in metres</small>
+                <span class="browse-button">Browse files</span>
+              </label>
+              <input id="dem-file" name="file" type="file" accept=".csv,text/csv" required>
+            </div>
+
+            <div class="field-group">
+              <div class="field-heading"><label for="rainfall">Rainfall intensity</label><span class="unit">mm / hour</span></div>
+              <input id="rainfall" name="rainfall_mm_per_hour" type="number" min="0" max="1000000" step="any" value="50" required>
+            </div>
+
+            <div class="field-grid">
+              <div class="field-group">
+                <div class="field-heading"><label for="duration">Duration</label><span class="unit">hours</span></div>
+                <input id="duration" name="duration_hours" type="number" min="0.000001" max="1000000" step="any" value="1" required>
+              </div>
+              <div class="field-group">
+                <div class="field-heading"><label for="time-step">Time step</label><span class="unit">seconds</span></div>
+                <input id="time-step" name="time_step_seconds" type="number" min="0.000001" max="3600000" step="any" value="60" required>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field-group">
+                <div class="field-heading"><label for="cell-size">Cell width</label><span class="unit">metres</span></div>
+                <input id="cell-size" name="cell_size_m" type="number" min="0.000001" max="1000000" step="any" value="30" required>
+              </div>
+              <div class="field-group">
+                <div class="field-heading"><label for="infiltration">Infiltration</label><span class="unit">mm / hour</span></div>
+                <input id="infiltration" name="infiltration_mm_per_hour" type="number" min="0" max="1000000" step="any" value="0" required>
+              </div>
+            </div>
+
+            <details class="advanced-settings">
+              <summary>Advanced routing settings <span aria-hidden="true">＋</span></summary>
+              <div class="field-group">
+                <div class="field-heading"><label for="routing-rate">Surface routing rate</label><span class="unit">per second</span></div>
+                <input id="routing-rate" name="routing_rate_per_second" type="number" min="0" max="1000000" step="any" value="0.005">
+              </div>
+              <div class="field-group">
+                <div class="field-heading"><label for="edge-drainage">Boundary drainage rate</label><span class="unit">per second</span></div>
+                <input id="edge-drainage" name="edge_drainage_rate_per_second" type="number" min="0" max="1000000" step="any" value="0">
+              </div>
+              <div class="field-group">
+                <div class="field-heading"><label for="threshold">Flood depth threshold</label><span class="unit">metres</span></div>
+                <input id="threshold" name="flood_depth_threshold_m" type="number" min="0.000001" max="1000000" step="any" value="0.1">
+              </div>
+              <div class="field-group">
+                <div class="field-heading"><label for="sample-interval">Output interval</label><span class="unit">steps</span></div>
+                <input id="sample-interval" name="output_interval_steps" type="number" min="1" max="1000000" step="1" value="10">
+              </div>
+            </details>
+
+            <div class="field-group api-key-field">
+              <label for="api-key">API key <span class="unit">optional for local use</span></label>
+              <input id="api-key" type="password" autocomplete="off" placeholder="Required when server authentication is enabled">
+            </div>
+
+            <button class="run-button" id="run-button" type="submit">
+              <span class="run-button-label">Run flood simulation</span><span aria-hidden="true">→</span>
+            </button>
+            <p class="form-footnote">Uploads are processed by this server and saved with the generated run artifacts.</p>
+          </form>
+        </aside>
+
+        <section class="results-panel" aria-label="Simulation results">
+          <div class="results-heading">
+            <div><span class="section-index">02 / ANALYSE</span><h2>Simulation results</h2></div>
+            <span class="result-state" id="result-state">AWAITING INPUT</span>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-graphic" aria-hidden="true">
+              <div class="terrain-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span class="water-line water-line-one"></span><span class="water-line water-line-two"></span>
+            </div>
+            <h3>Your terrain analysis starts here</h3>
+            <p>Upload an elevation grid and configure the simulation. The results workspace will show the final water-depth field, flood metrics and water-volume balance.</p>
+            <span class="empty-caption">NO SIMULATION RUN SELECTED</span>
+          </div>
+
+          <div id="results-content" hidden>
+            <div class="run-meta">
+              <span id="run-id">RUN —</span>
+              <span id="grid-size">— × — CELLS</span>
+              <span id="run-time">—</span>
+            </div>
+            <div class="metric-grid" aria-label="Key flood metrics">
+              <article class="metric-card"><span>MAXIMUM DEPTH</span><strong id="metric-max-depth">—</strong><small>metres</small></article>
+              <article class="metric-card"><span>FLOODED CELLS</span><strong id="metric-flooded">—</strong><small id="metric-flooded-share">above threshold</small></article>
+              <article class="metric-card"><span>STORED WATER</span><strong id="metric-stored">—</strong><small>cubic metres</small></article>
+              <article class="metric-card"><span>MASS-BALANCE ERROR</span><strong id="metric-balance">—</strong><small>cubic metres</small></article>
+            </div>
+
+            <section class="visual-card">
+              <div class="visual-heading"><div><span class="section-index">OUTPUT FIELD</span><h3>Final water depth</h3></div><span class="unit">metres · max per preview cell</span></div>
+              <div class="heatmap-wrap"><canvas id="depth-canvas" role="img" aria-label="Heatmap of final water depth by grid cell"></canvas></div>
+              <div class="legend"><span>0 m</span><div class="legend-gradient"></div><span id="depth-legend-max">—</span></div>
+              <p class="visual-note" id="preview-note">Preview preserves the maximum depth within each displayed cell. Download the CSV for full-resolution values.</p>
+            </section>
+
+            <section class="visual-card chart-card">
+              <div class="visual-heading"><div><span class="section-index">TIME SERIES</span><h3>Water-volume evolution</h3></div><span class="unit">cubic metres</span></div>
+              <canvas id="series-canvas" role="img" aria-label="Chart of precipitation, infiltration, boundary outflow and stored water over time"></canvas>
+              <div class="chart-legend"><span><i class="legend-rain"></i>Precipitation</span><span><i class="legend-store"></i>Stored water</span><span><i class="legend-loss"></i>Infiltration</span><span><i class="legend-outflow"></i>Boundary outflow</span></div>
+            </section>
+
+            <section class="balance-card">
+              <div class="visual-heading"><div><span class="section-index">CONSERVATION CHECK</span><h3>Water-volume balance</h3></div><span id="balance-status" class="balance-status">—</span></div>
+              <div class="balance-equation">
+                <div><small>PRECIPITATION</small><strong id="balance-rain">—</strong></div><b>−</b>
+                <div><small>INFILTRATION</small><strong id="balance-infiltration">—</strong></div><b>−</b>
+                <div><small>EDGE OUTFLOW</small><strong id="balance-outflow">—</strong></div><b>−</b>
+                <div><small>STORED WATER</small><strong id="balance-stored">—</strong></div>
+              </div>
+              <p class="balance-footnote">Residual error is affected by floating-point rounding. A large residual requires investigation.</p>
+            </section>
+
+            <section class="download-card">
+              <div><span class="section-index">03 / EXPORT</span><h3>Run artifacts</h3><p>Download the full-resolution model outputs and machine-readable report.</p></div>
+              <div class="download-actions">
+                <button type="button" class="download-button" data-artifact="depth_final.csv">Depth grid ↓</button>
+                <button type="button" class="download-button" data-artifact="water_surface_final.csv">Water surface ↓</button>
+                <button type="button" class="download-button primary-download" data-artifact="summary.json">Summary JSON ↓</button>
+              </div>
+            </section>
+          </div>
+          <div class="status-message" id="status-message" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>FLOOD SIMULATION ENGINE <span id="app-version">—</span></span>
+      <span>DETERMINISTIC GRID MODEL · C++17 CORE</span>
+      <a href="https://github.com/ATULPANDEYIITR/FLOOD_Flood_Propagation_Analysis_and_Simulation_Engine" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a>
+    </footer>
+  </div>
+</body>
+</html>

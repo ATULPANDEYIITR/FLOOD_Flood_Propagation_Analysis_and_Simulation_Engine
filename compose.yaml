@@ -1,0 +1,42 @@
+services:
+  flood:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: flood-simulation-studio:local
+    container_name: flood-simulation-studio
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      FLOOD_API_KEY: ${FLOOD_API_KEY:?Set FLOOD_API_KEY in .env before starting}
+      FLOOD_ALLOWED_HOSTS: ${FLOOD_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      FLOOD_DATA_DIR: /app/data
+      FLOOD_SIMULATOR_BIN: /app/bin/flood_simulator
+    volumes:
+      - flood-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 64
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=3).read()"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  flood-data:
+    name: flood-simulation-data
