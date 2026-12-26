@@ -206,7 +206,7 @@ class FloodSimulatorCliTests(unittest.TestCase):
         self.assertNotEqual(locale_decimal.returncode, 0)
         self.assertIn("finite numeric", locale_decimal.stderr)
 
-        non_finite_dem = self.write_dem("nan\\n", "non-finite.csv")
+        non_finite_dem = self.write_dem("nan\n", "non-finite.csv")
         non_finite = self.run_engine("--dem", str(non_finite_dem))
         self.assertNotEqual(non_finite.returncode, 0)
         self.assertIn("elevation", non_finite.stderr)
