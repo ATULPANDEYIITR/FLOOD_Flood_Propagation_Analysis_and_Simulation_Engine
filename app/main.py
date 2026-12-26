@@ -221,21 +221,20 @@ async def save_upload(upload: UploadFile, destination: Path) -> int:
 
 
 async def execute_engine(binary: Path, arguments: list[str]) -> tuple[str, str]:
+    child_environment = {**os.environ, "LC_ALL": "C", "LANG": "C"}
+    child_environment.pop("FLOOD_API_KEY", None)
     try:
-        child_environment = {**os.environ, "LC_ALL": "C", "LANG": "C"}
-        child_environment.pop("FLOOD_API_KEY", None)
-        try:
-            process = await asyncio.create_subprocess_exec(
-                str(binary),
-                *arguments,
-                cwd=str(REPOSITORY_ROOT),
-                env=child_environment,
+        process = await asyncio.create_subprocess_exec(
+            str(binary),
+            *arguments,
+            cwd=str(REPOSITORY_ROOT),
+            env=child_environment,
             stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-            )
-        except OSError as exc:
-            LOGGER.exception("Could not start the flood simulation engine.")
-            raise HTTPException(status_code=503, detail="The simulation engine could not be started.") from exc
+            stderr=asyncio.subprocess.PIPE,
+        )
+    except OSError as exc:
+        LOGGER.exception("Could not start the flood simulation engine.")
+        raise HTTPException(status_code=503, detail="The simulation engine could not be started.") from exc
 
     try:
         stdout_bytes, stderr_bytes = await asyncio.wait_for(
@@ -265,7 +264,6 @@ async def execute_engine(binary: Path, arguments: list[str]) -> tuple[str, str]:
             detail=(safe_detail[-600:] if safe_detail else "Simulation engine rejected the supplied data or parameters."),
         )
     return stdout, stderr
-
 
 def read_grid(path: Path, expected_rows: int, expected_columns: int) -> list[list[float]]:
     values: list[list[float]] = []
