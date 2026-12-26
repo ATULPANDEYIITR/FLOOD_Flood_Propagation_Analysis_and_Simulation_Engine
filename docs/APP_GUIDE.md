@@ -110,6 +110,7 @@ That command permanently deletes saved run results. Back up the volume before re
 7. Download the full-resolution CSV grids or JSON summary.
 
 For large grids, the dashboard preview is downsampled to at most 120 by 120 cells using the maximum depth in each preview region. The downloaded CSV retains all cells.
+Long dashboard time series are reduced to at most 1,000 points while preserving the first and final observations. The downloadable `summary.json` contains the full engine-generated series.
 
 ## Operational limits
 
