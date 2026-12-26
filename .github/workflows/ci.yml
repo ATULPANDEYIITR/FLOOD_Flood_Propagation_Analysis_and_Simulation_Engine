@@ -35,8 +35,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install web application test dependencies
+        run: python -m pip install --disable-pip-version-check --requirement requirements-test.txt
+
       - name: Check Python syntax
-        run: python -m py_compile main.py tests/test_cli.py
+        run: python -m py_compile main.py app/main.py tests/test_cli.py tests/test_web.py
 
       - name: Configure
         run: cmake -S . -B build -DBUILD_TESTING=ON
@@ -44,8 +47,59 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: Test
+      - name: Test C++ command-line application
         run: ctest --test-dir build --build-config Release --output-on-failure
+
+      - name: Test web API and simulation workflow
+        run: python -m unittest discover -s tests -p "test_web.py" -v
 
       - name: Run the documented sample through the Python launcher
         run: python main.py --skip-build --dem examples/elevation.csv --output-dir build/sample-output
+
+      - name: Build and smoke-test production container
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --tag flood-simulation-studio:ci .
+          docker run --detach --name flood-studio-ci \
+            --publish 127.0.0.1:18080:8000 \
+            --env FLOOD_API_KEY=ci-test-key \
+            flood-simulation-studio:ci
+
+          cleanup() {
+            docker logs flood-studio-ci || true
+            docker rm --force flood-studio-ci >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18080/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          curl --fail --silent http://127.0.0.1:18080/ >/dev/null
+          curl --fail --silent -H "X-API-Key: ci-test-key" \
+            http://127.0.0.1:18080/api/v1/limits >/dev/null
+
+          curl --fail --silent --show-error \
+            -H "X-API-Key: ci-test-key" \
+            -F "file=@examples/elevation.csv" \
+            -F "rainfall_mm_per_hour=10" \
+            -F "duration_hours=0.001" \
+            -F "time_step_seconds=2" \
+            -F "cell_size_m=30" \
+            -F "routing_rate_per_second=0" \
+            -F "output_interval_steps=10" \
+            http://127.0.0.1:18080/api/v1/simulations \
+            --output build/container-run.json
+
+          run_id="$(python -c "import json; print(json.load(open('build/container-run.json', encoding='utf-8'))['run_id'])")"
+          curl --fail --silent -H "X-API-Key: ci-test-key" \
+            "http://127.0.0.1:18080/api/v1/simulations/$run_id/artifacts/summary.json" \
+            --output build/container-summary.json
+          python -c "import json; s=json.load(open('build/container-summary.json', encoding='utf-8')); assert s['steps'] == 2; assert abs(s['mass_balance']['error_m3']) < 1e-8"
