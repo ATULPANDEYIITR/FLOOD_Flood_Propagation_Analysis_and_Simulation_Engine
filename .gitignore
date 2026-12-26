@@ -31,3 +31,8 @@ Makefile
 
 # Simulation outputs
 /output/
+
+# Local web application state and Python environments
+/data/
+/.venv/
+venv/
