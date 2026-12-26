@@ -61,7 +61,7 @@ double parse_double(const std::string& text, const std::string& option) {
 
     double value = 0.0;
     if (!(parser >> value)) {
-        throw std::invalid_argument(option + " requires a numeric value");
+        throw std::invalid_argument(option + " requires a finite numeric value");
     }
     parser >> std::ws;
     if (!parser.eof() || !std::isfinite(value)) {
