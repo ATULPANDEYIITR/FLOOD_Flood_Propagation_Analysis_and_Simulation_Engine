@@ -162,12 +162,17 @@ def validate_workload(
     time_step_seconds: float,
     output_interval_steps: int,
 ) -> int:
-    estimated_steps = math.ceil(duration_hours * 3600.0 / time_step_seconds)
-    if not math.isfinite(estimated_steps) or estimated_steps < 1 or estimated_steps > MAX_STEPS:
+    estimated_step_value = (duration_hours * 3600.0) / time_step_seconds
+    if (
+        not math.isfinite(estimated_step_value)
+        or estimated_step_value < 1
+        or estimated_step_value > MAX_STEPS
+    ):
         raise HTTPException(
             status_code=422,
             detail="Simulation exceeds 1,000,000 steps. Increase the time step or reduce duration.",
         )
+    estimated_steps = math.ceil(estimated_step_value)
     output_records = math.ceil(estimated_steps / output_interval_steps) + 1
     if output_records > MAX_TIME_SERIES_RECORDS:
         raise HTTPException(
