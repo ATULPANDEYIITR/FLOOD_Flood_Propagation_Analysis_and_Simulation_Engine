@@ -172,6 +172,21 @@ class FloodWebApiTests(unittest.TestCase):
         self.assertEqual(invalid_step.status_code, 422)
         self.assertIn("1,000,000 steps", invalid_step.json()["detail"])
 
+    def test_dashboard_time_series_is_bounded_and_preserves_endpoints(self) -> None:
+        original = [
+            {"elapsed_seconds": float(index), "stored_water_m3": float(index)}
+            for index in range(2_500)
+        ]
+        summary, source_count, displayed_count = web.dashboard_time_series(
+            {"time_series": original, "summary_schema_version": 1}
+        )
+        self.assertEqual(source_count, 2_500)
+        self.assertLessEqual(displayed_count, web.MAX_DASHBOARD_TIME_SERIES_POINTS)
+        self.assertEqual(summary["time_series"][0]["elapsed_seconds"], 0.0)
+        self.assertEqual(summary["time_series"][-1]["elapsed_seconds"], 2_499.0)
+        self.assertEqual(len(original), 2_500)
+        self.assertEqual(summary["summary_schema_version"], 1)
+
     def test_nonexistent_runs_and_artifacts_return_not_found(self) -> None:
         missing = self.client.get("/api/v1/simulations/" + ("a" * 32))
         self.assertEqual(missing.status_code, 404)
