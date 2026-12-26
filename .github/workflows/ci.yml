@@ -41,6 +41,9 @@ jobs:
       - name: Check Python syntax
         run: python -m py_compile main.py app/main.py tests/test_cli.py tests/test_web.py
 
+      - name: Check browser JavaScript syntax
+        run: node --check app/static/app.js
+
       - name: Configure
         run: cmake -S . -B build -DBUILD_TESTING=ON
 
@@ -61,6 +64,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          printf 'FLOOD_API_KEY=ci-test-key\nFLOOD_ALLOWED_HOSTS=localhost,127.0.0.1\n' > .env
+          docker compose config --quiet
           docker build --tag flood-simulation-studio:ci .
           docker run --detach --name flood-studio-ci \
             --publish 127.0.0.1:18080:8000 \
