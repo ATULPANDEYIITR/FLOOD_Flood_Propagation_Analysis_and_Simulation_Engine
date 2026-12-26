@@ -156,6 +156,14 @@ class FloodWebApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
         self.assertIn("50,000,000 cell-step", response.json()["detail"])
 
+        invalid_step = self.client.post(
+            "/api/v1/simulations",
+            files={"file": ("tiny-step.csv", b"0\\n", "text/csv")},
+            data={"duration_hours": "1", "time_step_seconds": "1e-320"},
+        )
+        self.assertEqual(invalid_step.status_code, 422)
+        self.assertIn("1,000,000 steps", invalid_step.json()["detail"])
+
     def test_nonexistent_runs_and_artifacts_return_not_found(self) -> None:
         missing = self.client.get("/api/v1/simulations/" + ("a" * 32))
         self.assertEqual(missing.status_code, 404)
