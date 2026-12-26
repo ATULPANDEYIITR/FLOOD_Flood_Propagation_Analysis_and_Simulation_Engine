@@ -158,7 +158,7 @@ class FloodWebApiTests(unittest.TestCase):
 
         invalid_step = self.client.post(
             "/api/v1/simulations",
-            files={"file": ("tiny-step.csv", b"0\\n", "text/csv")},
+            files={"file": ("tiny-step.csv", b"0\n", "text/csv")},
             data={"duration_hours": "1", "time_step_seconds": "1e-320"},
         )
         self.assertEqual(invalid_step.status_code, 422)
