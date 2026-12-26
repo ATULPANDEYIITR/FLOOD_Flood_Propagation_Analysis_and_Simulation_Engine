@@ -21,7 +21,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 APP_ROOT = Path(__file__).resolve().parent
@@ -85,12 +87,15 @@ def simulator_binary() -> Path | None:
     return None
 
 
-async def require_api_key(request: Request) -> None:
+API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+async def require_api_key(supplied: str | None = Depends(API_KEY_HEADER)) -> None:
     """Require a constant-time checked API key when one is configured."""
     expected = os.environ.get("FLOOD_API_KEY", "").strip()
     if not expected:
         return
-    supplied = request.headers.get("x-api-key", "")
+    supplied = supplied or ""
     if not supplied or not secrets.compare_digest(supplied, expected):
         raise HTTPException(
             status_code=401,
@@ -165,7 +170,7 @@ def validate_workload(
     estimated_step_value = (duration_hours * 3600.0) / time_step_seconds
     if (
         not math.isfinite(estimated_step_value)
-        or estimated_step_value < 1
+        or estimated_step_value <= 0
         or estimated_step_value > MAX_STEPS
     ):
         raise HTTPException(
@@ -217,17 +222,20 @@ async def save_upload(upload: UploadFile, destination: Path) -> int:
 
 async def execute_engine(binary: Path, arguments: list[str]) -> tuple[str, str]:
     try:
-        process = await asyncio.create_subprocess_exec(
-            str(binary),
-            *arguments,
-            cwd=str(REPOSITORY_ROOT),
-            env={**os.environ, "LC_ALL": "C", "LANG": "C"},
+        child_environment = {**os.environ, "LC_ALL": "C", "LANG": "C"}
+        child_environment.pop("FLOOD_API_KEY", None)
+        try:
+            process = await asyncio.create_subprocess_exec(
+                str(binary),
+                *arguments,
+                cwd=str(REPOSITORY_ROOT),
+                env=child_environment,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
-    except OSError as exc:
-        LOGGER.exception("Could not start the flood simulation engine.")
-        raise HTTPException(status_code=503, detail="The simulation engine could not be started.") from exc
+                stderr=asyncio.subprocess.PIPE,
+            )
+        except OSError as exc:
+            LOGGER.exception("Could not start the flood simulation engine.")
+            raise HTTPException(status_code=503, detail="The simulation engine could not be started.") from exc
 
     try:
         stdout_bytes, stderr_bytes = await asyncio.wait_for(
@@ -318,6 +326,14 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url=None,
 )
+allowed_hosts = [
+    host.strip()
+    for host in os.environ.get(
+        "FLOOD_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"
+    ).split(",")
+    if host.strip()
+]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts or ["localhost", "127.0.0.1"])
 app.mount("/assets", StaticFiles(directory=STATIC_ROOT), name="assets")
 router = APIRouter(dependencies=[Depends(require_api_key)])
 
