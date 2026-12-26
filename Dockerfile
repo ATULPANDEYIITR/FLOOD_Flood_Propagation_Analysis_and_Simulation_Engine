@@ -38,6 +38,7 @@ RUN groupadd --gid 10001 flood \
     && chown -R 10001:10001 /app
 
 COPY --from=engine-build --chown=10001:10001 /src/build/flood_simulator /app/bin/flood_simulator
+COPY --from=engine-build --chown=10001:10001 /src/CMakeLists.txt /app/CMakeLists.txt
 COPY --chown=10001:10001 app /app/app
 
 USER 10001:10001
