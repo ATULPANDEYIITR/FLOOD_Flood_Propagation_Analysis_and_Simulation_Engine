@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Responsive FLOOD Simulation Studio dashboard with CSV DEM upload, simulation controls, final-depth heatmap preview, water-volume time-series chart, and output downloads.
+- Versioned FastAPI service for bounded simulation execution, persistent run manifests, health checks, limits discovery, and allowlisted artifact downloads.
+- Optional API-key enforcement, request-size and DEM validation, work/concurrency/time limits, and restrictive browser security headers.
+- Multi-stage non-root Docker image and hardened Docker Compose deployment with a persistent data volume, read-only root filesystem, dropped capabilities, and resource limits.
+- Application, API, deployment, and security documentation plus HTTP integration and container smoke tests.
+
+### Fixed
+
+- Reject non-finite workload estimates before attempting integer conversion or invoking the engine.
 ### Fixed
 
 - Parse command-line and DEM numeric values with the classic locale, and serialize CSV/JSON numbers with a decimal point regardless of the host locale.
