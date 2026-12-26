@@ -23,6 +23,8 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 Place the generated value in `.env` as `FLOOD_API_KEY`. Do not reuse a key from another application or environment.
 
+Set `FLOOD_ALLOWED_HOSTS` to include your public DNS hostname when serving through a reverse proxy, for example `flood.example.com,localhost,127.0.0.1`. The default allowlist accepts local hostnames only.
+
 For remote HTTPS access, also add the public hostname to `FLOOD_ALLOWED_HOSTS`, for example `FLOOD_ALLOWED_HOSTS=flood.example.com,localhost,127.0.0.1`. The default allowlist accepts only local hostnames.
 
 Build and start:
