@@ -45,7 +45,7 @@ class FloodSimulatorCliTests(unittest.TestCase):
         self.assertIn("50,000,000 cell-step updates", help_result.stdout)
         version_result = self.run_engine("--version")
         self.assertEqual(version_result.returncode, 0, version_result.stderr)
-        self.assertIn("1.0.0", version_result.stdout)
+        self.assertRegex(version_result.stdout.strip(), r"^flood_simulator \\d+\\.\\d+\\.\\d+$")
 
     def test_missing_dem_is_rejected(self) -> None:
         result = self.run_engine()
@@ -76,7 +76,8 @@ class FloodSimulatorCliTests(unittest.TestCase):
 
         summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
         configuration = summary["configuration"]
-        self.assertEqual(summary["model_version"], "1.0.0")
+        version_result = self.run_engine("--version")
+        self.assertEqual(summary["model_version"], version_result.stdout.strip().split(" ", 1)[1])
         self.assertEqual(summary["summary_schema_version"], 1)
         self.assertEqual(summary["elevation_units"], "m")
         self.assertEqual(summary["volume_units"], "m^3")
@@ -114,6 +115,35 @@ class FloodSimulatorCliTests(unittest.TestCase):
         self.assertAlmostEqual(summary["mass_balance"]["precipitation_m3"], 2.0, places=8)
         self.assertAlmostEqual(summary["mass_balance"]["error_m3"], 0.0, places=8)
         self.assertEqual(summary["final_state"]["flooded_cells"], 1)
+
+    def test_short_final_step_is_applied_and_recorded(self) -> None:
+        dem = self.write_dem("0\\n")
+        output = self.root / "partial-step-results"
+        result = self.run_engine(
+            "--dem", str(dem),
+            "--output-dir", str(output),
+            "--rainfall-mm-per-hour", "10",
+            "--duration-hours", "0.001",
+            "--time-step-seconds", "2",
+            "--cell-size-m", "10",
+            "--infiltration-mm-per-hour", "0",
+            "--routing-rate-per-second", "0",
+            "--output-interval-steps", "10",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        with (output / "depth_final.csv").open(encoding="utf-8", newline="") as handle:
+            depth = float(next(csv.reader(handle))[0])
+        summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(summary["steps"], 2)
+        self.assertAlmostEqual(summary["duration_seconds"], 3.6, places=10)
+        self.assertAlmostEqual(depth, 0.00001, places=10)
+        self.assertEqual(len(summary["time_series"]), 2)
+        self.assertAlmostEqual(summary["time_series"][-1]["elapsed_seconds"], 3.6, places=10)
+        self.assertAlmostEqual(summary["mass_balance"]["precipitation_m3"], 0.001, places=10)
+        self.assertAlmostEqual(summary["mass_balance"]["stored_water_m3"], 0.001, places=10)
+        self.assertAlmostEqual(summary["mass_balance"]["error_m3"], 0.0, places=10)
 
     def test_open_edge_drainage_is_accounted_for(self) -> None:
         dem = self.write_dem("0\n")
@@ -169,6 +199,17 @@ class FloodSimulatorCliTests(unittest.TestCase):
         bad_number = self.run_engine("--dem", str(valid_dem), "--rainfall-mm-per-hour", "nan")
         self.assertNotEqual(bad_number.returncode, 0)
         self.assertIn("finite numeric", bad_number.stderr)
+
+        locale_decimal = self.run_engine(
+            "--dem", str(valid_dem), "--rainfall-mm-per-hour", "12,5"
+        )
+        self.assertNotEqual(locale_decimal.returncode, 0)
+        self.assertIn("finite numeric", locale_decimal.stderr)
+
+        non_finite_dem = self.write_dem("nan\\n", "non-finite.csv")
+        non_finite = self.run_engine("--dem", str(non_finite_dem))
+        self.assertNotEqual(non_finite.returncode, 0)
+        self.assertIn("elevation", non_finite.stderr)
 
         ragged_dem = self.write_dem("0,1\n2\n", "ragged.csv")
         ragged = self.run_engine("--dem", str(ragged_dem))
