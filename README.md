@@ -13,7 +13,7 @@ FLOOD is a C++17 command-line application for reproducible, exploratory flood pr
 - Closed grid edges by default, with optional explicit edge drainage.
 - Water-volume accounting for precipitation, infiltration, boundary outflow, and stored water.
 - Final water-depth and water-surface grids plus a machine-readable JSON summary and sampled time series.
-- Input validation, bounded grid/time-series sizes, CMake build, Python standard-library integration tests, and cross-platform GitHub Actions CI.
+- Locale-independent numeric input/output, CMake-sourced application versioning, bounded grid/time-series sizes, Python standard-library integration tests, and cross-platform GitHub Actions CI.
 
 ## Model and assumptions
 
@@ -39,7 +39,7 @@ The model does **not** currently represent spatially varying rainfall, soil laye
 
 - CMake 3.20 or newer.
 - A C++17 compiler (GCC, Clang, or MSVC).
-- Python 3.8 or newer for the main.py launcher and integration tests. The simulator binary itself does not require Python.
+- Python 3.10 or newer for the main.py launcher and integration tests. The simulator binary itself does not require Python.
 
 No third-party C++ or Python packages are required.
 
@@ -135,7 +135,7 @@ Configure and build with testing enabled, then run:
 ctest --test-dir build --build-config Release --output-on-failure
 ~~~
 
-The integration suite exercises CLI help/version handling, missing and malformed inputs, CRLF-formatted DEMs, workload and output-size limits, rainfall/infiltration accounting, downslope routing, boundary drainage, generated outputs, and water-volume conservation. CI also runs the documented sample through the Python launcher on each platform. Tests use only Python's standard library.
+The integration suite exercises CLI help/version handling, missing and malformed inputs, locale-independent decimal parsing, CRLF-formatted DEMs, workload and output-size limits, rainfall/infiltration accounting, the shorter final time step, downslope routing, boundary drainage, generated outputs, and water-volume conservation. CI also runs the documented sample through the Python launcher on each platform. Tests use only Python's standard library.
 
 ## Architecture
 
