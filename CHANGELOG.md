@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Parse command-line and DEM numeric values with the classic locale, and serialize CSV/JSON numbers with a decimal point regardless of the host locale.
+- Derive the CLI and JSON model version from the CMake project version to prevent version drift.
+
+### Tests
+
+- Cover non-finite DEM values, comma-decimal rejection, and rainfall applied during a shorter final time step.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added
