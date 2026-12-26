@@ -31,7 +31,11 @@ const setStatus = (message, type = "") => {
 const setBusy = (busy) => {
   runButton.disabled = busy;
   runButton.querySelector(".run-button-label").textContent = busy ? "Running simulation…" : "Run flood simulation";
-  resultState.textContent = busy ? "PROCESSING" : (activeRunId ? "COMPLETED" : "AWAITING INPUT");
+  if (busy) {
+    resultState.textContent = "PROCESSING";
+  } else if (resultState.textContent === "PROCESSING") {
+    resultState.textContent = activeRunId ? "COMPLETED" : "AWAITING INPUT";
+  }
 };
 const showError = async (response) => {
   let message = "Request failed. Check the supplied DEM and simulation settings.";
