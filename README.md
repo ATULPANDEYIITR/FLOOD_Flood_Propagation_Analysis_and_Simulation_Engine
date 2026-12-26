@@ -174,7 +174,7 @@ GitHub Actions configures, builds, and tests the project on Ubuntu, macOS, and W
 
 ### Browser application and deployment
 
-The optional browser dashboard and versioned HTTP API can be run locally or in Docker. For local app and API setup, see [docs/APP_GUIDE.md](docs/APP_GUIDE.md). Endpoint details are in [docs/API.md](docs/API.md), and the deployment security controls are in [docs/SECURITY.md](docs/SECURITY.md).
+The optional browser dashboard and versioned HTTP API can be run locally or in Docker. For local app and API setup, see [docs/APP_GUIDE.md](docs/APP_GUIDE.md). The production deployment and operations runbook is [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Endpoint details are in [docs/API.md](docs/API.md), and deployment security controls are in [docs/SECURITY.md](docs/SECURITY.md).
 
 Quick container deployment:
 
