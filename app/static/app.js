@@ -139,7 +139,7 @@ function renderResults(manifest) {
   const scale = Math.max(1, Number(balance.precipitation_m3));
   const balanced = Number.isFinite(error) && error <= 1e-8 * scale;
   byId("balance-status").textContent = balanced ? "WITHIN NUMERICAL TOLERANCE" : "INVESTIGATE RESIDUAL";
-  byId("balance-status").style.color = balanced ? "#62d6a8" : "#f2bd69";
+  byId("balance-status").classList.toggle("warning", !balanced);
 
   const preview = manifest.depth_preview || {};
   byId("depth-legend-max").textContent = formatNumber(maximum(preview.depth_m), 4) + " m";
@@ -287,7 +287,7 @@ fetch("/healthz")
     if (health.status !== "ok") {
       setStatus("The C++ engine is unavailable. Build the engine and restart the web service.", "error");
       document.querySelector(".engine-status").textContent = "ENGINE UNAVAILABLE";
-      document.querySelector(".status-dot").style.background = "#ff756d";
+      document.querySelector(".status-dot").classList.add("offline");
     }
   })
   .catch(() => {
