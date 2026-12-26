@@ -37,6 +37,7 @@ MAX_CELL_STEPS = 50_000_000
 MAX_TIME_SERIES_RECORDS = 250_000
 MAX_PREVIEW_ROWS = 120
 MAX_PREVIEW_COLUMNS = 120
+MAX_DASHBOARD_TIME_SERIES_POINTS = 1_000
 MAX_CONCURRENT_SIMULATIONS = 2
 SIMULATION_TIMEOUT_SECONDS = 180
 SEMAPHORE_WAIT_SECONDS = 5
@@ -280,6 +281,27 @@ def read_grid(path: Path, expected_rows: int, expected_columns: int) -> list[lis
     return values
 
 
+def dashboard_time_series(
+    summary: dict[str, object],
+) -> tuple[dict[str, object], int, int]:
+    """Bound API response size while leaving the engine's JSON artifact untouched."""
+    raw_series = summary.get("time_series", [])
+    if not isinstance(raw_series, list):
+        raise ValueError("Simulation summary has an invalid time series.")
+    source_count = len(raw_series)
+    if source_count <= MAX_DASHBOARD_TIME_SERIES_POINTS:
+        return summary, source_count, source_count
+
+    stride = math.ceil(
+        (source_count - 1) / (MAX_DASHBOARD_TIME_SERIES_POINTS - 1)
+    )
+    preview = raw_series[::stride]
+    if preview[-1] is not raw_series[-1]:
+        preview.append(raw_series[-1])
+    dashboard_summary = {**summary, "time_series": preview}
+    return dashboard_summary, source_count, len(preview)
+
+
 def make_preview(grid: list[list[float]]) -> dict[str, object]:
     rows = len(grid)
     columns = len(grid[0]) if rows else 0
@@ -462,6 +484,7 @@ async def create_simulation(
 
         try:
             summary = json.loads((results_dir / "summary.json").read_text(encoding="utf-8"))
+            summary, source_time_series_points, dashboard_time_series_points = dashboard_time_series(summary)
             depth_grid = read_grid(results_dir / "depth_final.csv", rows, columns)
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             LOGGER.exception("Simulation %s produced invalid result files.", run_id)
@@ -478,6 +501,10 @@ async def create_simulation(
             "grid": {"rows": rows, "columns": columns, "cell_size_m": cell_size_m},
             "estimated_steps": estimated_steps,
             "summary": summary,
+            "time_series_preview": {
+                "source_points": source_time_series_points,
+                "displayed_points": dashboard_time_series_points,
+            },
             "depth_preview": make_preview(depth_grid),
             "artifacts": {
                 name: f"/api/v1/simulations/{run_id}/artifacts/{name}"
