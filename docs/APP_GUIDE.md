@@ -63,6 +63,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
 For local use, API authentication is disabled unless `FLOOD_API_KEY` is set. Do not bind an unauthenticated instance to a public interface.
+The web service also validates the HTTP Host header. For a reverse-proxy hostname, add that hostname to `FLOOD_ALLOWED_HOSTS` in the deployment environment.
 
 ## Run with Docker Compose
 
