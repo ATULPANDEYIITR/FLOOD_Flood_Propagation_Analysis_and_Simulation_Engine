@@ -112,7 +112,7 @@ def validate_dem_csv(path: Path) -> tuple[int, int]:
     try:
         with path.open("r", encoding="utf-8", newline="") as source:
             for line_number, line in enumerate(source, start=1):
-                if len(line) > 1_000_001:
+                if len(line) > MAX_UPLOAD_BYTES:
                     raise HTTPException(status_code=422, detail=f"DEM line {line_number} is too long.")
                 stripped = line.strip()
                 if not stripped:
