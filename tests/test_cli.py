@@ -117,7 +117,7 @@ class FloodSimulatorCliTests(unittest.TestCase):
         self.assertEqual(summary["final_state"]["flooded_cells"], 1)
 
     def test_short_final_step_is_applied_and_recorded(self) -> None:
-        dem = self.write_dem("0\\n")
+        dem = self.write_dem("0\n")
         output = self.root / "partial-step-results"
         result = self.run_engine(
             "--dem", str(dem),
