@@ -81,6 +81,14 @@ class FloodWebApiTests(unittest.TestCase):
         self.assertEqual(assets.status_code, 200)
         self.assertIn("/api/v1/simulations", assets.text)
 
+        rejected_host = self.client.get("/", headers={"Host": "untrusted.example"})
+        self.assertEqual(rejected_host.status_code, 400)
+
+        openapi = self.client.get("/openapi.json")
+        self.assertEqual(openapi.status_code, 200)
+        security_schemes = openapi.json()["components"]["securitySchemes"]
+        self.assertTrue(any("apiKey" in scheme.get("type", "") for scheme in security_schemes.values()))
+
     def test_limits_endpoint_and_optional_api_key(self) -> None:
         limits = self.client.get("/api/v1/limits")
         self.assertEqual(limits.status_code, 200)
