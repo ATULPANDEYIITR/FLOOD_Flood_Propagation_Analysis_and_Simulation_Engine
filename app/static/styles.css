@@ -158,3 +158,6 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.balance-status.warning { color: var(--amber); }
+.status-dot.offline { background: var(--red); box-shadow: 0 0 10px rgba(255, 100, 92, .4); }
