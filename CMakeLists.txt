@@ -14,6 +14,7 @@ add_executable(flood_simulator
 )
 target_include_directories(flood_simulator PRIVATE include)
 target_compile_features(flood_simulator PRIVATE cxx_std_17)
+target_compile_definitions(flood_simulator PRIVATE FLOOD_VERSION=\"${PROJECT_VERSION}\")
 
 if(MSVC)
     target_compile_options(flood_simulator PRIVATE /W4 /WX /permissive-)
