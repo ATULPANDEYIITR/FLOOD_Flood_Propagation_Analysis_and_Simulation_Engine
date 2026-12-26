@@ -532,8 +532,10 @@ async def create_simulation(
         shutil.rmtree(run_dir, ignore_errors=True)
         raise HTTPException(status_code=500, detail="Unexpected simulation service error.") from exc
     finally:
-        await file.close()
-        SIMULATION_SEMAPHORE.release()
+        try:
+            await file.close()
+        finally:
+            SIMULATION_SEMAPHORE.release()
 
 
 @router.get("/simulations/{run_id}", tags=["simulations"])
